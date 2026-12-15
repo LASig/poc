@@ -1,0 +1,16 @@
+services:
+  logger.channel.lasig_event:
+    parent: logger.channel_base
+    arguments: ['lasig_event']
+
+  lasig_event.generator:
+    class: Drupal\lasig_event\EventTextGenerator
+    arguments: ['@ai.provider', '@config.factory', '@logger.channel.lasig_event', '@datetime.time']
+
+  lasig_event.agenda:
+    class: Drupal\lasig_event\AgendaBuilder
+    arguments: ['@config.factory']
+
+  lasig_event.processor:
+    class: Drupal\lasig_event\EventProcessor
+    arguments: ['@lasig_event.generator', '@lasig_event.agenda', '@messenger', '@logger.channel.lasig_event']

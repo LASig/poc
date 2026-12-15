@@ -1,0 +1,22 @@
+uuid: 39c12499-8bd8-4e80-bcbb-e9388f7461b4
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_flyer_description
+    - node.type.event
+  module:
+    - text
+id: node.event.field_flyer_description
+field_name: field_flyer_description
+entity_type: node
+bundle: event
+label: 'Flyer text'
+description: 'Written for you.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

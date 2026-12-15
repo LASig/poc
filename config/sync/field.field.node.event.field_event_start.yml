@@ -1,0 +1,23 @@
+uuid: 26ff4b4d-32f9-46b7-932c-f2efe2b4edb6
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_start
+    - node.type.event
+  module:
+    - datetime
+_core:
+  default_config_hash: G-TRqa-PR84GzNt5dntwlfzk193gFIk7t8DsxJXTfUk
+id: node.event.field_event_start
+field_name: field_event_start
+entity_type: node
+bundle: event
+label: 'Date and start time'
+description: 'Pacific time (Los Angeles).'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

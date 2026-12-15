@@ -1,0 +1,21 @@
+uuid: 4e82a2f0-2680-49cf-a8ae-283bc87a8b25
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: 9_K7jIhq9TDNZHE6V5Ls630ldwAchav3mBt9Mv4DWCY
+id: node.field_specialthanks
+field_name: field_specialthanks
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

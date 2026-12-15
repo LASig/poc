@@ -1,0 +1,21 @@
+uuid: 3d79c65d-430d-4160-9c1d-dc71a9bbaf61
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_schedule
+    - node.type.event
+_core:
+  default_config_hash: cSeL95tOD4IWd-PfF995K7UEc21hqKPOeH81MrD01dE
+id: node.event.field_event_schedule
+field_name: field_event_schedule
+entity_type: node
+bundle: event
+label: Agenda
+description: 'Filled from the start time. Change, add or remove lines as you like; one line per item, for example "7:10 pm  Fireside chat".'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

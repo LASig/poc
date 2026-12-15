@@ -1,0 +1,30 @@
+uuid: 87a739b8-ecae-4858-841b-a888c9fdee95
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_presenters
+    - node.type.event
+_core:
+  default_config_hash: CHHHabAffPbJTQmcuRwpIG28bRvcC8rI-mIxNwDzFKw
+id: node.event.field_event_presenters
+field_name: field_event_presenters
+entity_type: node
+bundle: event
+label: Presenters
+description: 'Pick someone who has presented before, or add a new presenter.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      presenter: presenter
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

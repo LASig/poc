@@ -1,0 +1,7 @@
+lasig_event.settings:
+  path: '/admin/config/content/lasig-event'
+  defaults:
+    _form: '\Drupal\lasig_event\Form\SettingsForm'
+    _title: 'Event text generation'
+  requirements:
+    _permission: 'administer lasig event'

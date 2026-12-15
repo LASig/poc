@@ -1,0 +1,21 @@
+uuid: c6d9c309-000d-4fed-968a-8d17a39304d2
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_presenter_company
+    - node.type.presenter
+_core:
+  default_config_hash: VxpkpjOGpwhRhHXI59nd8d1M7iq3P-ac62aBaaj9bc8
+id: node.presenter.field_presenter_company
+field_name: field_presenter_company
+entity_type: node
+bundle: presenter
+label: 'Company or organization'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

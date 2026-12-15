@@ -1,0 +1,21 @@
+uuid: 5bea1c5c-e0ae-4bc7-b404-02bbdcb7b8c3
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_bio
+    - node.type.presenter
+_core:
+  default_config_hash: 3-pPxZxTVLtxOhwVMPqvROo__Yzmy2wgwXPUPSk7-Bs
+id: node.presenter.field_bio
+field_name: field_bio
+entity_type: node
+bundle: presenter
+label: 'About this person'
+description: 'Several sentences about this person: current role, notable projects or credits, awards, and what they are known for. Be generous with details: the event description is written from this.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

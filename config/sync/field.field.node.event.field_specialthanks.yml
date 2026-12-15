@@ -1,0 +1,21 @@
+uuid: bd76bbfe-e646-4f2d-8dad-48dd6a5c0a7e
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_specialthanks
+    - node.type.event
+_core:
+  default_config_hash: UomEqh5EjxssseyLMhjz34RFoPJ_ahXSOgRbW1ROTWk
+id: node.event.field_specialthanks
+field_name: field_specialthanks
+entity_type: node
+bundle: event
+label: 'Special thanks'
+description: 'Shown on the event page as you write it.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

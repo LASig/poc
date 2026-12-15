@@ -1,0 +1,21 @@
+uuid: 6a1775bd-67df-46cc-aebc-fe3a2f333aed
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: 6v7DgboZ4RZMZlqHQRmi3wjYTan3NJnxtNAc-L_Ywos
+id: node.field_event_schedule
+field_name: field_event_schedule
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
