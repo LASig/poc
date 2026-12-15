@@ -10,8 +10,8 @@ rules: |-
   Use one tense throughout both texts.
 style_flyer: |-
   Purpose: engaging copy for the front page and listings. Its one job is to make people want to come. Being engaging matters more than being neutral.
-  Length: one to three sentences, about 25 to 60 words.
-  Content: the hook first: the most exciting or surprising thing about the event, then who is presenting and from where.
+  Length: three to five sentences, about 60 to 110 words.
+  Content: open with the hook: the most exciting, surprising or impressive thing about the event or the presenters. Then who is presenting and why they are worth hearing: use their strongest credentials from INPUT, such as awards and honors, founding or leading an organization, landmark projects, firsts and well-known credits. End with what attendees will see, learn or get to ask.
   Voice: any voice that engages. It may speak as the chapter ("we", "us", "join us") or to the reader ("you"). Superlatives and exclamation marks are fine.
   Formatting: Markdown **bold** and *italic* may be used for emphasis, sparingly.
   Every claim must still come from INPUT.
@@ -19,7 +19,7 @@ style_description: |-
   Purpose: the main text of the event page. It must convince people they want to come, through accurate, factual content.
   Length: two or three paragraphs, about 120 to 250 words in total.
   Paragraph 1: what the event is about, with the concrete specifics from the notes: what will be shown, the techniques, tools, projects or questions involved.
-  Paragraph 2: the presenters and why they are worth hearing, using only their names, job titles, companies and the facts in their bios and the notes.
+  Paragraph 2: the presenters and why they are worth hearing. Always include their strongest credentials given in INPUT: awards and honors, organizations they founded or lead, landmark projects, firsts and well-known credits. Use only their names, job titles, companies and the facts in their bios and the notes.
   Paragraph 3 (optional): what attendees will see, learn or be able to ask.
   Voice: informative and specific. A little enthusiasm or hype is fine, and the chapter may speak as "we" or "us", but every claim must come from INPUT.
   Formatting: plain paragraphs, no headings or lists. Markdown **bold** or *italic* may emphasize a few key words or phrases, sparingly.

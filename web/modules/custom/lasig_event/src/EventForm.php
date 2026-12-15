@@ -94,6 +94,14 @@ final class EventForm {
       ];
     }
 
+    // Show and read the start time in the event time zone (Pacific by
+    // default), not the logged-in user's own time zone, so the form, the
+    // page and the agenda always agree.
+    if (isset($form['field_event_start']['widget'][0]['value'])) {
+      $timezone = \Drupal::service('lasig_event.agenda')->timezone()->getName();
+      $form['field_event_start']['widget'][0]['value']['#date_timezone'] = $timezone;
+    }
+
     $form['#entity_builders'][] = [self::class, 'entityBuilder'];
   }
 

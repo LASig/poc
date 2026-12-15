@@ -108,3 +108,24 @@ function lasig_event_update_11003(): string {
 
   return (string) t('Updated the notes and bio help text, the rules and the description style guide.');
 }
+
+/**
+ * Longer flyer text that leads with the presenters' strongest credentials.
+ *
+ * Replaces the "Flyer text style guide" and "Event description style guide"
+ * settings with the module's defaults (edits made to those two are
+ * overwritten). Existing events are rewritten on their next save, or with
+ * `drush lasig-event:regenerate all`.
+ */
+function lasig_event_update_11004(): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('lasig_event');
+  $defaults = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . "/$module_path/config/install/lasig_event.settings.yml");
+  \Drupal::configFactory()->getEditable('lasig_event.settings')
+    ->set('style_flyer', $defaults['style_flyer'])
+    ->set('style_description', $defaults['style_description'])
+    ->save();
+  if ($field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'event', 'field_event_start')) {
+    $field->setDescription('Pacific time (Los Angeles).')->save();
+  }
+  return (string) t('Loaded the longer flyer style guide and the credentials guidance.');
+}
