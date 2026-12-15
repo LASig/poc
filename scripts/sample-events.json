@@ -1,0 +1,46 @@
+{
+  "_about": "Inputs for testing the event builder, written the way a submitter would. Facts come from lasiggraph.org event pages. Start times are local (site time zone). Where a page did not give a date, the date here is illustrative. Load with: vendor/bin/drush lasig-event:load-samples scripts/sample-events.json",
+  "events": [
+    {
+      "title": "RODEO FX: Animation of Kong with Christophe St-Pierre Paradis",
+      "start": "2026-10-13 18:00",
+      "notes": "Christophe St-Pierre Paradis is Animation Supervisor at RODEO FX in Montreal. He will talk about the main technical challenges his animation team ran into animating Kong. In his words: \"It's a good look at what 'performance' means when your character is the size of a building.\" Free Zoom event, people need to register with Zoom to get the link. Will NOT be recorded. Note it starts at 6 pm LA time, not the usual 7, because he is in Montreal.",
+      "presenters": [
+        {
+          "name": "Christophe St-Pierre Paradis",
+          "job_title": "Animation Supervisor",
+          "company": "RODEO FX",
+          "bio": ""
+        }
+      ],
+      "special_thanks": ""
+    },
+    {
+      "title": "Luminara Institute of Light: a fireside chat with Dr. Tom Furness",
+      "start": "2026-05-12 19:00",
+      "notes": "Fireside chat with VR pioneer Dr. Tom Furness, moderated by Ed Lantz. Focus is Tom's Luminara Institute of Light. Virtual. Format: short intro, about an hour of conversation, then audience Q&A.",
+      "presenters": [
+        {
+          "name": "Tom Furness",
+          "job_title": "",
+          "company": "Luminara Institute of Light",
+          "bio": "Virtual reality pioneer."
+        },
+        {
+          "name": "Ed Lantz",
+          "job_title": "Moderator",
+          "company": "",
+          "bio": ""
+        }
+      ],
+      "special_thanks": ""
+    },
+    {
+      "title": "Holiday Mixer 2026 at the Creative Technology Center",
+      "start": "2026-12-12 19:00",
+      "notes": "Our annual holiday mixer, in person at the Creative Technology Center at the Brewery, in cooperation with Dome Fest West. Immersive art and entertainment, food, DJs and dome content. Social event, no talk. Registration will open soon.",
+      "presenters": [],
+      "special_thanks": "Dome Fest West"
+    }
+  ]
+}

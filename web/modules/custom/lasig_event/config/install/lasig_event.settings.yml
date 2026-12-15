@@ -1,0 +1,24 @@
+rules: |-
+  Use only facts given in INPUT. Never invent a venue, a link, a price, a date, a recording promise, a credential, an award or a project name. If something is not given, leave it out.
+  Write no dates, times or time zones. The page shows those from the event's date field.
+  Mention whether the event is online or in person, recorded or not, only if the notes say so.
+  Plain text in paragraphs: no headings, bold, lists, emoji, hashtags or exclamation marks.
+  Refer to the chapter as "LA ACM SIGGRAPH" at most once per text.
+style_flyer: |-
+  Purpose: appears on the front page and in listings; its job is to make someone want to open the event.
+  Length: one or two sentences, about 25 to 50 words.
+  Content: who is presenting and from where (company or organization), and the single most interesting thing they will show or discuss.
+  Voice: third person, present tense, specific nouns, no hype words such as "exciting", "amazing", "don't miss" or "join us".
+style_description: |-
+  Purpose: the main text of the event page: what the event covers and who is presenting.
+  Length: two or three paragraphs, about 120 to 250 words in total.
+  Paragraph 1: the topic and why it matters to people who work in computer graphics, animation, visual effects, games or immersive media.
+  Paragraph 2: the presenters, using only their names, job titles, companies and the facts in their bios and the notes.
+  Paragraph 3 (optional): what attendees will come away with.
+  Voice: third person, plain and informative, no hype words.
+examples: ''
+agenda_template: |-
+  0|Introductions
+  10|Presentation
+  70|Q&A
+  120|End

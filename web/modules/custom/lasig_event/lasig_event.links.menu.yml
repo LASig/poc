@@ -1,0 +1,5 @@
+lasig_event.settings:
+  title: 'Event text generation'
+  description: 'Style guides, example events and the agenda template used to build events.'
+  parent: system.admin_config_content
+  route_name: lasig_event.settings

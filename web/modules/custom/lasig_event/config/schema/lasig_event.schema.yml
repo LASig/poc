@@ -1,0 +1,19 @@
+lasig_event.settings:
+  type: config_object
+  label: 'Event text generation settings'
+  mapping:
+    rules:
+      type: text
+      label: 'Rules for both texts'
+    style_flyer:
+      type: text
+      label: 'Flyer text style guide'
+    style_description:
+      type: text
+      label: 'Event description style guide'
+    examples:
+      type: text
+      label: 'Example events'
+    agenda_template:
+      type: text
+      label: 'Agenda template'

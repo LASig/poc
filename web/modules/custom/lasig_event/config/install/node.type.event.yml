@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+    - lasig_event
+name: Event
+type: event
+description: A chapter event. You enter the facts; the site writes the flyer text, the description and the agenda.
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

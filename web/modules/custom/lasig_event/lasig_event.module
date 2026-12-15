@@ -1,0 +1,35 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the LA SIGGRAPH events module.
+ *
+ * Editors enter title, start, notes, presenters and special thanks. On save
+ * the site fills the agenda from the start time and has the AI write the
+ * flyer text and the event description. See README.md.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\lasig_event\EventForm;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node entities.
+ */
+function lasig_event_node_presave(NodeInterface $node): void {
+  if ($node->bundle() === 'event') {
+    \Drupal::service('lasig_event.processor')->presave($node);
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ */
+function lasig_event_form_node_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if ($node instanceof NodeInterface && $node->bundle() === 'event') {
+    EventForm::alter($form, $form_state, $node);
+  }
+}

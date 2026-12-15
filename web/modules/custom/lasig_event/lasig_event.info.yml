@@ -1,0 +1,14 @@
+name: 'LA SIGGRAPH events'
+type: module
+description: 'Event content type where editors enter the facts and the site writes the flyer text, the event description and the agenda.'
+package: 'LA ACM SIGGRAPH'
+core_version_requirement: ^11.2
+configure: lasig_event.settings
+dependencies:
+  - drupal:node
+  - drupal:datetime
+  - drupal:text
+  - drupal:image
+  - drupal:path
+  - ai:ai
+  - inline_entity_form:inline_entity_form

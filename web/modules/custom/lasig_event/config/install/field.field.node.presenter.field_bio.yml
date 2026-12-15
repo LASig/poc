@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_bio
+  - node.type.presenter
+id: node.presenter.field_bio
+field_name: field_bio
+entity_type: node
+bundle: presenter
+label: About this person
+description: 'A few sentences in plain words: what they do and what they are known for. Used to write event descriptions.'
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: string_long

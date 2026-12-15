@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\lasig_event;
+
+use Drupal\ai\AiProviderPluginManager;
+use Drupal\ai\OperationType\Chat\ChatInput;
+use Drupal\ai\OperationType\Chat\ChatMessage;
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\node\NodeInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Writes an event's flyer text and description with the site's AI provider.
+ *
+ * The provider and model are whatever is set as the default for the "Chat"
+ * operation at /admin/config/ai/settings, so switching between Gemini and
+ * Claude is a settings change, not a code change.
+ */
+class EventTextGenerator {
+
+  /**
+   * Bump when the prompt wording in this class changes in a way that should
+   * regenerate existing events (`drush lasig-event:regenerate all`).
+   */
+  public const PROMPT_VERSION = '1';
+
+  public function __construct(
+    protected AiProviderPluginManager $aiProvider,
+    protected ConfigFactoryInterface $configFactory,
+    protected LoggerInterface $logger,
+    protected TimeInterface $time,
+  ) {}
+
+  /**
+   * Collects the editor's inputs that the texts are written from.
+   *
+   * Special thanks is not included: it is shown on the page as entered.
+   */
+  public function inputs(NodeInterface $node): array {
+    $presenters = [];
+    foreach ($node->get('field_event_presenters')->referencedEntities() as $presenter) {
+      $presenters[] = [
+        'name' => trim((string) $presenter->label()),
+        'job_title' => trim((string) $presenter->get('field_job_title')->value),
+        'company' => trim((string) $presenter->get('field_presenter_company')->value),
+        'bio' => trim((string) $presenter->get('field_bio')->value),
+      ];
+    }
+    return [
+      'title' => trim((string) $node->label()),
+      'notes' => trim((string) $node->get('field_event_notes')->value),
+      'presenters' => $presenters,
+    ];
+  }
+
+  /**
+   * A fingerprint of the inputs and the style settings.
+   *
+   * When it changes, the texts are out of date and are written again.
+   */
+  public function fingerprint(array $inputs): string {
+    $settings = $this->configFactory->get('lasig_event.settings');
+    $material = [
+      'inputs' => $inputs,
+      'rules' => $settings->get('rules'),
+      'style_flyer' => $settings->get('style_flyer'),
+      'style_description' => $settings->get('style_description'),
+      'examples' => $settings->get('examples'),
+      'prompt_version' => self::PROMPT_VERSION,
+    ];
+    return hash('sha256', json_encode($material, JSON_UNESCAPED_UNICODE));
+  }
+
+  /**
+   * Writes the flyer text and description for an event.
+   *
+   * @return array
+   *   'flyer' (string), 'description' (list of paragraphs) and 'info' (the
+   *   generation record: provider, model, time, fingerprint, warnings).
+   *
+   * @throws \RuntimeException
+   *   When no chat model is configured or the reply cannot be used.
+   */
+  public function generate(NodeInterface $node): array {
+    $inputs = $this->inputs($node);
+    if ($inputs['title'] === '' && $inputs['notes'] === '') {
+      throw new \RuntimeException('Enter a title and notes first.');
+    }
+
+    $default = $this->aiProvider->getDefaultProviderForOperationType('chat');
+    if (empty($default['provider_id']) || empty($default['model_id'])) {
+      throw new \RuntimeException('No default chat model is set. Choose one for "Chat" at /admin/config/ai/settings.');
+    }
+
+    $provider = $this->aiProvider->createInstance($default['provider_id']);
+    $prompt = $this->buildPrompt($inputs, $this->timing($node));
+    $input = new ChatInput([new ChatMessage('user', $prompt)]);
+    $output = $provider->chat($input, $default['model_id'], ['lasig_event']);
+    $text = (string) $output->getNormalized()->getText();
+
+    $parsed = $this->parse($text);
+    $warnings = $this->check($parsed);
+    foreach ($warnings as $warning) {
+      $this->logger->warning('Event "@title": @warning', ['@title' => $inputs['title'], '@warning' => $warning]);
+    }
+
+    return [
+      'flyer' => $parsed['flyer'],
+      'description' => $parsed['description'],
+      'info' => [
+        'provider' => $default['provider_id'],
+        'model' => $default['model_id'],
+        'prompt_version' => self::PROMPT_VERSION,
+        'generated' => date('c', $this->time->getRequestTime()),
+        'inputs_hash' => $this->fingerprint($inputs),
+        'warnings' => $warnings,
+      ],
+    ];
+  }
+
+  /**
+   * Turns paragraphs into the HTML stored in the description field.
+   */
+  public static function paragraphsToHtml(array $paragraphs): string {
+    $html = '';
+    foreach ($paragraphs as $paragraph) {
+      $html .= '<p>' . Html::escape($paragraph) . '</p>' . "\n";
+    }
+    return $html;
+  }
+
+  /**
+   * Whether the event is upcoming or past, so the AI picks the right tense.
+   */
+  protected function timing(NodeInterface $node): string {
+    $start = $node->get('field_event_start')->value;
+    if (!$start) {
+      return 'upcoming';
+    }
+    // Stored as Y-m-d\TH:i:s in UTC, so a string comparison works.
+    return $start < gmdate('Y-m-d\TH:i:s', $this->time->getRequestTime()) ? 'past' : 'upcoming';
+  }
+
+  /**
+   * Builds the single prompt sent to the model.
+   */
+  protected function buildPrompt(array $inputs, string $timing): string {
+    $settings = $this->configFactory->get('lasig_event.settings');
+    $examples = trim((string) $settings->get('examples'));
+    $tense = $timing === 'past'
+      ? 'The event has already happened: write in the past tense.'
+      : 'The event is upcoming: write in the present or future tense.';
+
+    $parts = [
+      'You write the public text for events of LA ACM SIGGRAPH, the Los Angeles professional chapter of ACM SIGGRAPH, the community for computer graphics and interactive techniques.',
+      'Write two texts for the event described in INPUT: a flyer text and an event description. ' . $tense,
+      "RULES FOR BOTH TEXTS\n" . trim((string) $settings->get('rules')),
+      "FLYER TEXT\n" . trim((string) $settings->get('style_flyer')),
+      "EVENT DESCRIPTION\n" . trim((string) $settings->get('style_description')),
+    ];
+    if ($examples !== '') {
+      $parts[] = "EXAMPLES OF THE STYLE WANTED (do not copy their facts)\n" . $examples;
+    }
+    $parts[] = "INPUT (JSON)\n" . json_encode($inputs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $parts[] = "Reply with only a JSON object and nothing else, in this form:\n"
+      . '{"flyer": "the flyer text", "description": ["first paragraph", "second paragraph"]}';
+
+    return implode("\n\n", $parts);
+  }
+
+  /**
+   * Reads the model's reply.
+   */
+  protected function parse(string $text): array {
+    $start = strpos($text, '{');
+    $end = strrpos($text, '}');
+    if ($start === FALSE || $end === FALSE || $end < $start) {
+      throw new \RuntimeException('The AI reply did not contain the expected JSON.');
+    }
+    $data = json_decode(substr($text, $start, $end - $start + 1), TRUE);
+    if (!is_array($data) || !isset($data['flyer'], $data['description'])) {
+      throw new \RuntimeException('The AI reply was missing the flyer text or the description.');
+    }
+
+    $flyer = $this->clean((string) $data['flyer']);
+    $paragraphs = is_array($data['description'])
+      ? $data['description']
+      : preg_split('/\n\s*\n/', (string) $data['description']);
+    $paragraphs = array_values(array_filter(array_map(fn($p) => $this->clean((string) $p), $paragraphs), 'strlen'));
+
+    if ($flyer === '' || $paragraphs === []) {
+      throw new \RuntimeException('The AI returned an empty flyer text or description.');
+    }
+    return ['flyer' => $flyer, 'description' => $paragraphs];
+  }
+
+  /**
+   * Removes markup and formatting the style guides do not allow.
+   */
+  protected function clean(string $text): string {
+    $text = strip_tags($text);
+    // Drop Markdown heading lines, then emphasis markers.
+    $text = preg_replace('/^\s*#+.*$/mu', '', $text);
+    $text = preg_replace('/(\*\*|__|\*|_)(\S(?:.*?\S)?)\1/u', '$2', $text);
+    return trim(preg_replace('/\s+/u', ' ', $text));
+  }
+
+  /**
+   * Flags texts that break the "no dates or times" rule.
+   *
+   * The texts are kept; the warning goes to the log and the generation record.
+   */
+  protected function check(array $parsed): array {
+    $warnings = [];
+    $all = $parsed['flyer'] . ' ' . implode(' ', $parsed['description']);
+    if (preg_match('/\b\d{1,2}(:\d{2})?\s?(a\.?m\.?|p\.?m\.?)(?=\W|$)|\b(PST|PDT|EST|EDT|UTC|GMT)\b/i', $all)) {
+      $warnings[] = 'The text mentions a time or time zone.';
+    }
+    if (preg_match('/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\b/i', $all)) {
+      $warnings[] = 'The text mentions a date.';
+    }
+    return $warnings;
+  }
+
+}

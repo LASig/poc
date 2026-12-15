@@ -1,0 +1,4 @@
+administer lasig event:
+  title: 'Administer event text generation'
+  description: 'Change the style guides, example events and agenda template used to build events.'
+  restrict access: true
