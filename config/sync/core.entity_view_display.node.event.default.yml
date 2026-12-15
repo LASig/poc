@@ -1,0 +1,73 @@
+uuid: 81b939b3-faeb-4e5b-b8e2-e5bfb4ae140b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.event.field_event_description
+    - field.field.node.event.field_event_notes
+    - field.field.node.event.field_event_presenters
+    - field.field.node.event.field_event_schedule
+    - field.field.node.event.field_event_start
+    - field.field.node.event.field_flyer_description
+    - field.field.node.event.field_generation_info
+    - field.field.node.event.field_specialthanks
+    - node.type.event
+  module:
+    - datetime
+    - text
+    - user
+_core:
+  default_config_hash: rkRE3LahPzIfr8RfHqjoz5zscXTVNdG0UX7VaASkdIs
+id: node.event.default
+targetEntityType: node
+bundle: event
+mode: default
+content:
+  field_event_description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_event_presenters:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: teaser
+      link: false
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_event_schedule:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_event_start:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: America/Los_Angeles
+      format_type: long
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_specialthanks:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 10
+    region: content
+hidden:
+  field_event_notes: true
+  field_flyer_description: true
+  field_generation_info: true

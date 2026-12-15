@@ -1,0 +1,16 @@
+uuid: cc46a4a0-4f44-49d5-bff7-f1983e7f6886
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - lasig_event
+_core:
+  default_config_hash: s5kl5wqpvChhKaCFu4IqrZtc20jhHEfLQvj2WTgS9ck
+name: Presenter
+type: presenter
+description: 'A person who presents at chapter events. Reused across events.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

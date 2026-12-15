@@ -1,0 +1,108 @@
+uuid: 338742cc-aec6-4e4a-87a2-731145c8fd34
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.event.field_event_description
+    - field.field.node.event.field_event_notes
+    - field.field.node.event.field_event_presenters
+    - field.field.node.event.field_event_schedule
+    - field.field.node.event.field_event_start
+    - field.field.node.event.field_flyer_description
+    - field.field.node.event.field_generation_info
+    - field.field.node.event.field_specialthanks
+    - node.type.event
+  module:
+    - datetime
+    - inline_entity_form
+    - path
+_core:
+  default_config_hash: CjL2L7CeL2H8LeZoc2sggodp58e8u--mj0SDoozGbIM
+id: node.event.default
+targetEntityType: node
+bundle: event
+mode: default
+content:
+  field_event_notes:
+    type: string_textarea
+    weight: 2
+    region: content
+    settings:
+      rows: 10
+      placeholder: ''
+    third_party_settings: {  }
+  field_event_presenters:
+    type: inline_entity_form_complex
+    weight: 3
+    region: content
+    settings:
+      form_mode: default
+      override_labels: true
+      label_singular: presenter
+      label_plural: presenters
+      allow_new: true
+      allow_existing: true
+      match_operator: CONTAINS
+      allow_duplicate: false
+      collapsible: false
+      collapsed: false
+      revision: false
+      removed_reference: keep
+    third_party_settings: {  }
+  field_event_schedule:
+    type: string_textarea
+    weight: 6
+    region: content
+    settings:
+      rows: 6
+      placeholder: ''
+    third_party_settings: {  }
+  field_event_start:
+    type: datetime_default
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_specialthanks:
+    type: string_textarea
+    weight: 5
+    region: content
+    settings:
+      rows: 3
+      placeholder: ''
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  promote:
+    type: boolean_checkbox
+    weight: 15
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 20
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  created: true
+  field_event_description: true
+  field_flyer_description: true
+  field_generation_info: true
+  sticky: true
+  uid: true

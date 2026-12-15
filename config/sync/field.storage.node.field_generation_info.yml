@@ -1,0 +1,21 @@
+uuid: c075fee0-13fb-45c3-8c12-702df36f7d93
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: uWurM7fVv_Mx8AmbiHqTTMvxFc6SIDAZ6OJREwmwlvo
+id: node.field_generation_info
+field_name: field_generation_info
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

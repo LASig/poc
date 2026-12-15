@@ -1,0 +1,16 @@
+uuid: 94b4d223-6767-48d2-8cdc-4e5b7a7abeb1
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - lasig_event
+_core:
+  default_config_hash: Q6Q0Q_fR2XG0gXktpi5-JgdJsPiw11Zd7dKs-mFduNs
+name: Event
+type: event
+description: 'A chapter event. You enter the facts; the site writes the flyer text, the description and the agenda.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

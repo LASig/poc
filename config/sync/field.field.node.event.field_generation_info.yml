@@ -1,0 +1,21 @@
+uuid: 25d13acc-b439-4b4a-a168-4d77771c6d65
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_generation_info
+    - node.type.event
+_core:
+  default_config_hash: EhoeA30F4RypSJ47s0Wdvvg7GyKWqKsFcGdyieiGaRY
+id: node.event.field_generation_info
+field_name: field_generation_info
+entity_type: node
+bundle: event
+label: 'Generation record'
+description: 'How the text was written (kept for reference).'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

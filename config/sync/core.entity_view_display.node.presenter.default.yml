@@ -1,0 +1,61 @@
+uuid: c0170a6a-a6d9-4f3b-9dd8-9e3c8520f37a
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.presenter.field_bio
+    - field.field.node.presenter.field_job_title
+    - field.field.node.presenter.field_picture
+    - field.field.node.presenter.field_presenter_company
+    - image.style.medium
+    - node.type.presenter
+  module:
+    - image
+    - user
+_core:
+  default_config_hash: 0iarbVlmTbYjqXhU5rmL9YzZ6CGGgTTaRqzZs-uLrko
+id: node.presenter.default
+targetEntityType: node
+bundle: presenter
+mode: default
+content:
+  field_bio:
+    type: basic_string
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_job_title:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_picture:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: medium
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_presenter_company:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 10
+    region: content
+hidden: {  }
