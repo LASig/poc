@@ -22,6 +22,9 @@ function lasig_event_node_presave(NodeInterface $node): void {
   if ($node->bundle() === 'event') {
     \Drupal::service('lasig_event.processor')->presave($node);
   }
+  elseif ($node->bundle() === 'presenter') {
+    \Drupal::service('lasig_event.processor')->cleanPresenter($node);
+  }
 }
 
 /**

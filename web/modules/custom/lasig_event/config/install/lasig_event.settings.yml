@@ -3,7 +3,7 @@ rules: |-
   Use only facts given in INPUT. Never invent a venue, a link, a price, a date, a recording promise, a credential, an award or a project name. If something is not given, leave it out.
   Do not write this event's own date, start time or time zone: the page shows them from the event's date field.
   Other dates given in INPUT stay, such as a software or film release date or an application or submission deadline.
-  If the notes say this event is on an unusual day or at an unusual time, the texts may point that out without a calendar date, for example "on Thursday, not the usual Tuesday" or "an hour earlier than usual".
+  If the notes say this event is on an unusual day or at an unusual time, point that out, for example "on Thursday, not the usual Tuesday" or "starting at 6 pm, an hour earlier than usual". The start time may be given in that case; the calendar date never.
   Mention whether the event is online or in person, free, or recorded only if the notes say so.
   Never mention information that is missing or absent (for example "there were no presenters" or "no talk").
   Do not repeat a name or phrase within a sentence, and name each organization once per text.
@@ -22,7 +22,7 @@ style_description: |-
   Paragraph 2: the presenters and why they are worth hearing, using only their names, job titles, companies and the facts in their bios and the notes.
   Paragraph 3 (optional): what attendees will see, learn or be able to ask.
   Voice: informative and specific. A little enthusiasm or hype is fine, and the chapter may speak as "we" or "us", but every claim must come from INPUT.
-  Formatting: plain paragraphs, no headings, lists, bold or italic.
+  Formatting: plain paragraphs, no headings or lists. Markdown **bold** or *italic* may emphasize a few key words or phrases, sparingly.
 examples: |-
   EXAMPLE 1: Tour of Unreal 5
   Flyer text: CGPro takes us on a tour of Unreal 5's new capabilities with case studies during this FREE virtual production.

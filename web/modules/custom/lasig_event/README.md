@@ -70,6 +70,16 @@ On every save (`EventProcessor::presave()`):
 If the AI call fails, the event is still saved, with a message, and the
 texts can be written later with the button.
 
+**Pasted text.** Every field an editor fills is a plain-text box, so fonts,
+styles and colors from Word never arrive. On save, `InputCleaner` also
+removes what a paste can still carry: tags, Word's hidden markup, invisible
+characters, unusual spaces and Symbol-font bullets.
+
+**Thin input.** When the notes are under 80 words, or a presenter's bio is
+under 25 words or has no job title or company, the editor sees a "More detail
+needed" list on the form and a warning on save. The help text on the notes
+and bio fields asks for generous detail.
+
 The prompt (`EventTextGenerator::buildPrompt()`) sends the title, notes and
 each presenter's name, job title, company and bio, plus the rules, style
 guides and examples. It asks for JSON back. The event's date and time are

@@ -33,6 +33,9 @@ final class EventForm {
       ? EventTextGenerator::paragraphsToHtml($generated['description'])
       : (string) $node->get('field_event_description')->value;
     $none = '<em>' . t('Not written yet. It is written when you save, or press the button below.') . '</em>';
+    $thin = $form_state->get('lasig_event_thin') ?? (
+      $node->isNew() ? [] : \Drupal::service('lasig_event.generator')->thinInputWarnings(\Drupal::service('lasig_event.generator')->inputs($node))
+    );
 
     $form['lasig_generated'] = [
       '#type' => 'details',
@@ -43,6 +46,13 @@ final class EventForm {
       '#suffix' => '</div>',
       'help' => [
         '#markup' => '<p>' . t('These are written from the title, your notes and the presenters, so every event reads the same way. To change them, change those and save, or press the button.') . '</p>',
+      ],
+      'thin' => [
+        '#theme' => 'item_list',
+        '#title' => t('More detail needed'),
+        '#items' => $thin,
+        '#access' => $thin !== [],
+        '#attributes' => ['class' => ['messages', 'messages--warning']],
       ],
       'flyer' => [
         '#type' => 'item',
@@ -93,6 +103,8 @@ final class EventForm {
   public static function generateSubmit(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\node\NodeInterface $node */
     $node = $form_state->getFormObject()->buildEntity($form, $form_state);
+    $generator = \Drupal::service('lasig_event.generator');
+    $form_state->set('lasig_event_thin', $generator->thinInputWarnings($generator->inputs($node)));
     try {
       $form_state->set(self::GENERATED, \Drupal::service('lasig_event.generator')->generate($node));
     }

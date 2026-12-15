@@ -26,7 +26,7 @@ class EventTextGenerator {
    * Bump when the prompt wording in this class changes in a way that should
    * regenerate existing events (`drush lasig-event:regenerate all`).
    */
-  public const PROMPT_VERSION = '4';
+  public const PROMPT_VERSION = '5';
 
   public function __construct(
     protected AiProviderPluginManager $aiProvider,
@@ -44,17 +44,56 @@ class EventTextGenerator {
     $presenters = [];
     foreach ($node->get('field_event_presenters')->referencedEntities() as $presenter) {
       $presenters[] = [
-        'name' => trim((string) $presenter->label()),
-        'job_title' => trim((string) $presenter->get('field_job_title')->value),
-        'company' => trim((string) $presenter->get('field_presenter_company')->value),
-        'bio' => trim((string) $presenter->get('field_bio')->value),
+        'name' => InputCleaner::line($presenter->label()),
+        'job_title' => InputCleaner::line($presenter->get('field_job_title')->value),
+        'company' => InputCleaner::line($presenter->get('field_presenter_company')->value),
+        'bio' => InputCleaner::block($presenter->get('field_bio')->value),
       ];
     }
     return [
-      'title' => trim((string) $node->label()),
-      'notes' => trim((string) $node->get('field_event_notes')->value),
+      'title' => InputCleaner::line($node->label()),
+      'notes' => InputCleaner::block($node->get('field_event_notes')->value),
       'presenters' => $presenters,
     ];
+  }
+
+  /**
+   * Least words in the notes before the editor is warned.
+   */
+  public const MIN_NOTES_WORDS = 80;
+
+  /**
+   * Least words in a presenter's bio before the editor is warned.
+   */
+  public const MIN_BIO_WORDS = 25;
+
+  /**
+   * Warns when the inputs are too thin to write good text from.
+   *
+   * @return string[]
+   *   One message per problem, written for the editor.
+   */
+  public function thinInputWarnings(array $inputs): array {
+    $warnings = [];
+    $words = fn(string $text) => $text === '' ? 0 : count(preg_split('/\s+/u', $text));
+
+    $notes = $words($inputs['notes']);
+    if ($notes < self::MIN_NOTES_WORDS) {
+      $warnings[] = sprintf('The notes are short (%d words; aim for at least %d). Add details: what the presenters will show or discuss, specific projects, films, games, tools or techniques, what makes it new or impressive, and any quotes. The more specific the notes, the better the flyer and description.', $notes, self::MIN_NOTES_WORDS);
+    }
+    foreach ($inputs['presenters'] as $presenter) {
+      $missing = [];
+      if ($words($presenter['bio']) < self::MIN_BIO_WORDS) {
+        $missing[] = sprintf('a fuller bio (%d words; aim for at least %d): current role, notable projects or credits, what they are known for', $words($presenter['bio']), self::MIN_BIO_WORDS);
+      }
+      if ($presenter['job_title'] === '' && $presenter['company'] === '') {
+        $missing[] = 'a job title or company';
+      }
+      if ($missing) {
+        $warnings[] = sprintf('Presenter %s needs %s.', $presenter['name'] ?: '(no name)', implode('; and ', $missing));
+      }
+    }
+    return $warnings;
   }
 
   /**
@@ -103,7 +142,7 @@ class EventTextGenerator {
     $text = (string) $output->getNormalized()->getText();
 
     $parsed = $this->parse($text);
-    $warnings = $this->check($parsed, $node->get('field_event_start')->value);
+    $warnings = $this->check($parsed, $node->get('field_event_start')->value, $inputs['notes']);
     foreach ($warnings as $warning) {
       $this->logger->warning('Event "@title": @warning', ['@title' => $inputs['title'], '@warning' => $warning]);
     }
@@ -128,7 +167,7 @@ class EventTextGenerator {
   public static function paragraphsToHtml(array $paragraphs): string {
     $html = '';
     foreach ($paragraphs as $paragraph) {
-      $html .= '<p>' . Html::escape($paragraph) . '</p>' . "\n";
+      $html .= self::flyerToHtml($paragraph) . "\n";
     }
     return $html;
   }
@@ -156,7 +195,7 @@ class EventTextGenerator {
     $parts[] = "INPUT (JSON)\n" . json_encode($inputs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $parts[] = "Reply with only a JSON object and nothing else, in this form:\n"
       . '{"flyer": "the flyer text", "description": ["first paragraph", "second paragraph"]}' . "\n"
-      . 'In the flyer text you may use Markdown **bold** and *italic*. The description paragraphs are plain text.';
+      . 'In both texts you may use Markdown **bold** and *italic* to emphasize a few words or phrases. No other formatting.';
 
     return implode("\n\n", $parts);
   }
@@ -175,11 +214,11 @@ class EventTextGenerator {
       throw new \RuntimeException('The AI reply was missing the flyer text or the description.');
     }
 
-    $flyer = $this->cleanFlyer((string) $data['flyer']);
+    $flyer = $this->cleanText((string) $data['flyer']);
     $paragraphs = is_array($data['description'])
       ? $data['description']
       : preg_split('/\n\s*\n/', (string) $data['description']);
-    $paragraphs = array_values(array_filter(array_map(fn($p) => $this->clean((string) $p), $paragraphs), 'strlen'));
+    $paragraphs = array_values(array_filter(array_map(fn($p) => $this->cleanText((string) $p), $paragraphs), 'strlen'));
 
     if ($flyer === '' || $paragraphs === []) {
       throw new \RuntimeException('The AI returned an empty flyer text or description.');
@@ -188,9 +227,9 @@ class EventTextGenerator {
   }
 
   /**
-   * Cleans the flyer text but keeps Markdown **bold** and *italic*.
+   * Cleans generated text but keeps Markdown **bold** and *italic*.
    */
-  protected function cleanFlyer(string $text): string {
+  protected function cleanText(string $text): string {
     $text = strip_tags($text);
     $text = preg_replace('/^\s*#+.*$/mu', '', $text);
     return self::spaces($text);
@@ -204,17 +243,6 @@ class EventTextGenerator {
     $html = preg_replace('/\*\*(\S(?:.*?\S)?)\*\*/u', '<strong>$1</strong>', $html);
     $html = preg_replace('/(?<![\w*])[*_](\S(?:.*?\S)?)[*_](?![\w*])/u', '<em>$1</em>', $html);
     return '<p>' . $html . '</p>';
-  }
-
-  /**
-   * Removes markup and formatting the description does not allow.
-   */
-  protected function clean(string $text): string {
-    $text = strip_tags($text);
-    // Drop Markdown heading lines, then emphasis markers.
-    $text = preg_replace('/^\s*#+.*$/mu', '', $text);
-    $text = preg_replace('/(\*\*|__|\*|_)(\S(?:.*?\S)?)\1/u', '$2', $text);
-    return self::spaces($text);
   }
 
   /**
@@ -234,10 +262,12 @@ class EventTextGenerator {
    * weekday ("on Thursday, not the usual Tuesday"). The texts are kept; the
    * warning goes to the log and the generation record.
    */
-  protected function check(array $parsed, ?string $stored_start): array {
+  protected function check(array $parsed, ?string $stored_start, string $notes = ''): array {
     $warnings = [];
     $all = $parsed['flyer'] . ' ' . implode(' ', $parsed['description']);
-    if (preg_match('/\b\d{1,2}(:\d{2})?\s?(a\.?m\.?|p\.?m\.?)(?=\W|$)|\b\d{1,2}:\d{2}\b|\b(PST|PDT|EST|EDT|UTC|GMT|Pacific time)\b/i', $all)) {
+    // A clock time is fine when the notes say the timing is unusual.
+    $unusual_time = (bool) preg_match('/\b(usual|normal|regular|earlier|later|instead|special time)\b/i', $notes);
+    if (!$unusual_time && preg_match('/\b\d{1,2}(:\d{2})?\s?(a\.?m\.?|p\.?m\.?)(?=\W|$)|\b\d{1,2}:\d{2}\b|\b(PST|PDT|EST|EDT|UTC|GMT|Pacific time)\b/i', $all)) {
       $warnings[] = 'The text mentions a clock time or time zone.';
     }
     if ($stored_start) {

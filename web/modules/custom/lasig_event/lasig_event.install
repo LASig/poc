@@ -82,3 +82,29 @@ function lasig_event_update_11002(): string {
 
   return (string) t('The flyer is now formatted text and the new style guides are loaded. Run drush lasig-event:regenerate all to write the texts again.');
 }
+
+/**
+ * Detail-seeking help text, the unusual-time rule and emphasis in descriptions.
+ *
+ * Updates the help text of the notes and presenter bio fields, and the
+ * "Rules for both texts" and "Event description style guide" settings, from
+ * the module's defaults (edits made to those two settings are overwritten).
+ */
+function lasig_event_update_11003(): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('lasig_event');
+  $read = fn(string $name) => \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . "/$module_path/config/install/$name.yml");
+
+  foreach ([['event', 'field_event_notes'], ['presenter', 'field_bio']] as [$bundle, $name]) {
+    if ($field = \Drupal\field\Entity\FieldConfig::loadByName('node', $bundle, $name)) {
+      $field->setDescription($read("field.field.node.$bundle.$name")['description'])->save();
+    }
+  }
+
+  $defaults = $read('lasig_event.settings');
+  \Drupal::configFactory()->getEditable('lasig_event.settings')
+    ->set('rules', $defaults['rules'])
+    ->set('style_description', $defaults['style_description'])
+    ->save();
+
+  return (string) t('Updated the notes and bio help text, the rules and the description style guide.');
+}

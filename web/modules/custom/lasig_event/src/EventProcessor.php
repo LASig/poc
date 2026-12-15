@@ -31,8 +31,15 @@ class EventProcessor {
    * Runs from hook_node_presave() for events.
    */
   public function presave(NodeInterface $node): void {
+    $this->cleanEvent($node);
     $info = $this->info($node);
     $info = $this->updateAgenda($node, $info);
+
+    // Tell the editor when the inputs are too thin for good text.
+    $info['input_warnings'] = $this->generator->thinInputWarnings($this->generator->inputs($node));
+    foreach ($info['input_warnings'] as $warning) {
+      $this->messenger->addWarning($warning);
+    }
 
     if (empty($node->lasig_event_no_generate)) {
       $inputs = $this->generator->inputs($node);
@@ -55,6 +62,33 @@ class EventProcessor {
     }
 
     $this->storeInfo($node, $info);
+  }
+
+  /**
+   * Cleans what the editor typed or pasted into an event.
+   */
+  public function cleanEvent(NodeInterface $node): void {
+    $node->setTitle(InputCleaner::line($node->getTitle()));
+    foreach (['field_event_notes', 'field_specialthanks', 'field_event_schedule'] as $field) {
+      if (!$node->get($field)->isEmpty()) {
+        $node->set($field, InputCleaner::block($node->get($field)->value));
+      }
+    }
+  }
+
+  /**
+   * Cleans what the editor typed or pasted into a presenter.
+   */
+  public function cleanPresenter(NodeInterface $node): void {
+    $node->setTitle(InputCleaner::line($node->getTitle()));
+    foreach (['field_job_title', 'field_presenter_company'] as $field) {
+      if (!$node->get($field)->isEmpty()) {
+        $node->set($field, InputCleaner::line($node->get($field)->value));
+      }
+    }
+    if (!$node->get('field_bio')->isEmpty()) {
+      $node->set('field_bio', InputCleaner::block($node->get('field_bio')->value));
+    }
   }
 
   /**

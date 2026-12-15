@@ -9,7 +9,7 @@ field_name: field_event_notes
 entity_type: node
 bundle: event
 label: About this event (your notes)
-description: 'Write what you know, in your own words: the topic, why it matters, whether it is on Zoom or in person, whether it will be recorded, any links. No formatting needed. This text is not shown on the site; it is used to write the flyer text and the description.'
+description: 'Tell us everything you know, in your own words, and be generous with details: the more specific you are, the better the flyer text and description will be. Include what the presenters will show or discuss (projects, films, games, tools, techniques); what makes it new, surprising or impressive; any quotes; online or in person, venue, free or paid, recorded or not, registration link; and anything unusual, such as a different day or start time. Pasting from email or Word is fine: formatting is removed. This text is not shown on the site.'
 required: true
 translatable: false
 default_value: []
