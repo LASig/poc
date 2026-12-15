@@ -59,9 +59,7 @@ final class LasigEventCommands extends DrushCommands {
   #[CLI\Option(name: 'no-generate', description: 'Create the events without calling the AI.')]
   #[CLI\Usage(name: 'drush lasig-event:load-samples scripts/sample-events.json', description: 'Create the sample events and write their text.')]
   public function loadSamples(string $file, array $options = ['no-generate' => FALSE]): void {
-    if (!is_readable($file)) {
-      throw new \RuntimeException("Cannot read $file.");
-    }
+    $file = $this->resolvePath($file);
     $data = json_decode((string) file_get_contents($file), TRUE);
     if (!is_array($data) || !isset($data['events']) || !is_array($data['events'])) {
       throw new \RuntimeException("$file must contain an object with an \"events\" list.");
@@ -96,6 +94,30 @@ final class LasigEventCommands extends DrushCommands {
       $event->save();
       $this->logger()->success(dt('Created "@title" (node @nid, unpublished).', ['@title' => $event->label(), '@nid' => $event->id()]));
     }
+  }
+
+  /**
+   * Finds the file a relative path refers to.
+   *
+   * Drush runs commands from the Drupal root (web/), so a relative path is
+   * tried from where the command was typed, then from the project root.
+   */
+  private function resolvePath(string $file): string {
+    $candidates = [$file];
+    if (!str_starts_with($file, '/')) {
+      $config = $this->getConfig();
+      if (method_exists($config, 'cwd') && $config->cwd()) {
+        $candidates[] = rtrim($config->cwd(), '/') . '/' . $file;
+      }
+      $candidates[] = dirname(DRUPAL_ROOT) . '/' . $file;
+      $candidates[] = DRUPAL_ROOT . '/' . $file;
+    }
+    foreach ($candidates as $candidate) {
+      if (is_readable($candidate)) {
+        return $candidate;
+      }
+    }
+    throw new \RuntimeException("Cannot read $file. Tried: " . implode(', ', array_unique($candidates)));
   }
 
   /**
