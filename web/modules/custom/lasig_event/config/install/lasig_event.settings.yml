@@ -21,7 +21,21 @@ style_description: |-
   Paragraph 2: the presenters, using only their names, job titles, companies and the facts in their bios and the notes.
   Paragraph 3 (optional): what attendees will come away with.
   Voice: third person, plain and informative, no hype words.
-examples: ''
+examples: |-
+  EXAMPLE 1: Tour of Unreal 5
+  Flyer text: CGPro takes us on a tour of Unreal 5's new capabilities with case studies during this FREE virtual production.
+  Event description:
+  Unreal 5.0 was formally released in April 2022 with the promise of empowering next-generation real-time 3D content and experiences with greater freedom, fidelity, and flexibility than ever before. New features include Lumen, a fully dynamic global illumination and reflections system, Virtual Shadow Maps with high-resolution shadowing, World Partition Tool which breaks the world into grids which only load when needed and MetaHuman Character Creator which allows realistic characters to be created at will. CGPro School's founder and principal instructor, Edward Dawson-Taylor, introduces Unreal Engine 5 for beginners then takes us on a tour of UE5's new capabilities in this interactive virtual event featuring case studies with live demonstrations.
+
+  EXAMPLE 2: The VFX of Dune
+  Flyer text: Some are calling Dune the best sci-fi movie of the century! And a big reason for that are its amazing effects, bound by Denis Villeneuve's vision that they should look real, not over the top just because we can. Heads of all the DNEG departments that worked to make this a reality will speak with us about how they were able to accomplish that goal.
+  Event description:
+  Stunning visuals abound in Denis Villeneuve's Dune: Giant space vessels transport people from world to world with the aid of 'the Spice'. House of Atreides' ornithopters flutter, insect-like, around the desert planet of Arrakis, while Harkonnen ships land ominously at Arrakeen to begin one of several epic ground battles in the film. While Arrakeen, itself, lies in the rocky desert like a massive tomb. And below the ground, massive sand worms move, displacing the sand above, emerging at intervals to devour whole mining vessels.
+  Footage of exteriors from Norway, Abu Dhabi, and Wadi Rum in Jordan, as well as interiors from the huge Origo Studios soundstage and backlot in Budapest, Hungary, are combined. Their practical effects enhanced with CG to create effects that look like they belong in the real world.
+  The heads of the DNEG departments involved in the making of the Dune visual effects: Paul Lambert - Production VFX Supervisor, Tristan Myles - VFX supervisor (Vancouver), Brian Connor - VFX supervisor (Montreal), and Robyn Luckham - Animation Director, sit down to talk with us about just how they created those amazing Dune visual effects!
+
+  EXAMPLE 3 (flyer text only): Powering the Metaverse: The Hardware Platforms
+  Flyer text: Join Host/Moderator Larry Rosenthal, Vice Chair of LA Siggraph as they welcome Industry Leaders from the Companies that are creating, building and selling the tools for the Metaverse. April's webinar will focus on the Hardware systems and May's webinar will focus on the Software and tool Platforms. Both Webinars will be presented via Zoom and have a Live VR Meet and Greet afterwards online in the LA SIGGRAPH VR Campus.
 agenda_template: |-
   0|Introductions
   10|Presentation
