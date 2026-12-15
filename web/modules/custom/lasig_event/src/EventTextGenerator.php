@@ -193,7 +193,7 @@ class EventTextGenerator {
   protected function cleanFlyer(string $text): string {
     $text = strip_tags($text);
     $text = preg_replace('/^\s*#+.*$/mu', '', $text);
-    return trim(preg_replace('/\s+/u', ' ', $text));
+    return self::spaces($text);
   }
 
   /**
@@ -214,7 +214,17 @@ class EventTextGenerator {
     // Drop Markdown heading lines, then emphasis markers.
     $text = preg_replace('/^\s*#+.*$/mu', '', $text);
     $text = preg_replace('/(\*\*|__|\*|_)(\S(?:.*?\S)?)\1/u', '$2', $text);
-    return trim(preg_replace('/\s+/u', ' ', $text));
+    return self::spaces($text);
+  }
+
+  /**
+   * Collapses every kind of space or line break to one ordinary space.
+   *
+   * Models sometimes put non-breaking, zero-width or line-separator
+   * characters between words; left alone, words can run together.
+   */
+  protected static function spaces(string $text): string {
+    return trim(preg_replace('/[\s\p{Z}\x{200B}\x{2060}\x{FEFF}]+/u', ' ', $text));
   }
 
   /**
