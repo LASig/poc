@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+    - lasig_calendar
+name: Calendar email
+type: calendar_intake
+description: A record of an announcement email processed for the calendar, kept so the same email is not processed twice. Never published.
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

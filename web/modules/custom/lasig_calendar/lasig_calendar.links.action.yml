@@ -1,0 +1,5 @@
+lasig_calendar.intake_action:
+  route_name: lasig_calendar.intake
+  title: 'Add to calendar from an email'
+  appears_on:
+    - system.admin_content

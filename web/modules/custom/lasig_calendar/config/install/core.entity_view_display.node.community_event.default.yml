@@ -1,0 +1,112 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.field.node.community_event.field_ce_all_day
+  - field.field.node.community_event.field_ce_description
+  - field.field.node.community_event.field_ce_end
+  - field.field.node.community_event.field_ce_intake
+  - field.field.node.community_event.field_ce_kind
+  - field.field.node.community_event.field_ce_link
+  - field.field.node.community_event.field_ce_location
+  - field.field.node.community_event.field_ce_main_event
+  - field.field.node.community_event.field_ce_missing
+  - field.field.node.community_event.field_ce_registration
+  - field.field.node.community_event.field_ce_start
+  - field.field.node.community_event.field_ce_timezone
+  - node.type.community_event
+  module:
+  - datetime
+  - link
+  - options
+  - user
+id: node.community_event.default
+targetEntityType: node
+bundle: community_event
+mode: default
+content:
+  field_ce_kind:
+    type: list_default
+    label: hidden
+    settings: {}
+    third_party_settings: {}
+    weight: 0
+    region: content
+  field_ce_start:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: America/Los_Angeles
+      format_type: long
+    third_party_settings: {}
+    weight: 1
+    region: content
+  field_ce_end:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: html_date
+    third_party_settings: {}
+    weight: 2
+    region: content
+  field_ce_timezone:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 2
+    region: content
+  field_ce_location:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 3
+    region: content
+  field_ce_description:
+    type: basic_string
+    label: hidden
+    settings: {}
+    third_party_settings: {}
+    weight: 4
+    region: content
+  field_ce_link:
+    type: link
+    label: inline
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: nofollow
+      target: _blank
+    third_party_settings: {}
+    weight: 5
+    region: content
+  field_ce_registration:
+    type: link
+    label: inline
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: nofollow
+      target: _blank
+    third_party_settings: {}
+    weight: 6
+    region: content
+  field_ce_main_event:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {}
+    weight: 7
+    region: content
+hidden:
+  field_ce_all_day: true
+  field_ce_intake: true
+  field_ce_missing: true
+  links: true

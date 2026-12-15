@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+    - lasig_calendar
+name: Community event
+type: community_event
+description: An event or deadline from the wider community, usually added from an announcement email.
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

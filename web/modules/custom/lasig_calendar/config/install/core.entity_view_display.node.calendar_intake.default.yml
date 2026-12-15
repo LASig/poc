@@ -1,0 +1,49 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.field.node.calendar_intake.field_intake_email
+  - field.field.node.calendar_intake.field_intake_hash
+  - field.field.node.calendar_intake.field_intake_reason
+  - field.field.node.calendar_intake.field_intake_record
+  - field.field.node.calendar_intake.field_intake_verdict
+  - node.type.calendar_intake
+  module:
+  - options
+  - user
+id: node.calendar_intake.default
+targetEntityType: node
+bundle: calendar_intake
+mode: default
+content:
+  field_intake_verdict:
+    type: list_default
+    label: inline
+    settings: {}
+    third_party_settings: {}
+    weight: 0
+    region: content
+  field_intake_reason:
+    type: basic_string
+    label: above
+    settings: {}
+    third_party_settings: {}
+    weight: 1
+    region: content
+  field_intake_email:
+    type: basic_string
+    label: above
+    settings: {}
+    third_party_settings: {}
+    weight: 2
+    region: content
+  field_intake_record:
+    type: basic_string
+    label: above
+    settings: {}
+    third_party_settings: {}
+    weight: 3
+    region: content
+hidden:
+  field_intake_hash: true
+  links: true

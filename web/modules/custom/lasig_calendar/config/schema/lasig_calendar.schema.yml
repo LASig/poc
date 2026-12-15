@@ -1,0 +1,25 @@
+lasig_calendar.settings:
+  type: config_object
+  label: 'Calendar email processing settings'
+  mapping:
+    screen_provider:
+      type: string
+      label: 'Screening provider (blank: default chat provider)'
+    screen_model:
+      type: string
+      label: 'Screening model (blank: default chat model)'
+    extract_provider:
+      type: string
+      label: 'Extraction provider (blank: default chat provider)'
+    extract_model:
+      type: string
+      label: 'Extraction model (blank: default chat model)'
+    screen_guide:
+      type: text
+      label: 'What counts as legitimate'
+    extract_guide:
+      type: text
+      label: 'Extraction rules'
+    auto_publish:
+      type: boolean
+      label: 'Publish complete items from legitimate emails automatically'

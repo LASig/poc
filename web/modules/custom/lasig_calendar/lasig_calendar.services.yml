@@ -1,0 +1,8 @@
+services:
+  logger.channel.lasig_calendar:
+    parent: logger.channel_base
+    arguments: ['lasig_calendar']
+
+  lasig_calendar.intake:
+    class: Drupal\lasig_calendar\EmailIntake
+    arguments: ['@ai.provider', '@entity_type.manager', '@config.factory', '@logger.channel.lasig_calendar', '@lasig_event.agenda']
