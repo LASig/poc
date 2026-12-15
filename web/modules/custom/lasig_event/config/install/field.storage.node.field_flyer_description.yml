@@ -2,15 +2,14 @@ langcode: en
 status: true
 dependencies:
   module:
-  - core
   - node
+  - text
 id: node.field_flyer_description
 field_name: field_flyer_description
 entity_type: node
-type: string_long
-settings:
-  case_sensitive: false
-module: core
+type: text_long
+settings: {}
+module: text
 locked: false
 cardinality: 1
 translatable: true

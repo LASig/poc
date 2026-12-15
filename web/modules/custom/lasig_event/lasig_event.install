@@ -29,3 +29,56 @@ function lasig_event_update_11001(): string {
   }
   return (string) t('Event times and agendas now use @tz.', ['@tz' => $timezone]);
 }
+
+/**
+ * Engaging flyer text: make the flyer a formatted field and load the new
+ * style guides and examples.
+ *
+ * Existing flyer texts are removed; write them again afterwards with
+ * `drush lasig-event:regenerate all`. The rules, both style guides and the
+ * example events are replaced with the module's new defaults (any edits made
+ * on the settings page to those four are overwritten; the time zone and
+ * agenda template are kept).
+ */
+function lasig_event_update_11002(): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('lasig_event');
+  $read = fn(string $name) => \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . "/$module_path/config/install/$name.yml");
+
+  // 1. Flyer field: plain text -> formatted text.
+  $storage = \Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_flyer_description');
+  if ($storage && $storage->getType() !== 'text_long') {
+    if ($field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'event', 'field_flyer_description')) {
+      $field->delete();
+    }
+    field_purge_batch(1000);
+    \Drupal\field\Entity\FieldStorageConfig::create($read('field.storage.node.field_flyer_description'))->save();
+    \Drupal\field\Entity\FieldConfig::create($read('field.field.node.event.field_flyer_description'))->save();
+
+    $displays = \Drupal::entityTypeManager()->getStorage('entity_view_display');
+    if ($teaser = $displays->load('node.event.teaser')) {
+      $teaser->setComponent('field_flyer_description', [
+        'type' => 'text_default',
+        'label' => 'hidden',
+        'settings' => [],
+        'weight' => 1,
+        'region' => 'content',
+      ])->save();
+    }
+    if ($default = $displays->load('node.event.default')) {
+      $default->removeComponent('field_flyer_description')->save();
+    }
+    if ($form = \Drupal::entityTypeManager()->getStorage('entity_form_display')->load('node.event.default')) {
+      $form->removeComponent('field_flyer_description')->save();
+    }
+  }
+
+  // 2. New style guides and examples.
+  $defaults = $read('lasig_event.settings');
+  $config = \Drupal::configFactory()->getEditable('lasig_event.settings');
+  foreach (['rules', 'style_flyer', 'style_description', 'examples'] as $key) {
+    $config->set($key, $defaults[$key]);
+  }
+  $config->save();
+
+  return (string) t('The flyer is now formatted text and the new style guides are loaded. Run drush lasig-event:regenerate all to write the texts again.');
+}

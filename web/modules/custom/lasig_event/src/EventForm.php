@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\lasig_event;
 
-use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\node\NodeInterface;
 
@@ -27,7 +26,9 @@ final class EventForm {
    */
   public static function alter(array &$form, FormStateInterface $form_state, NodeInterface $node): void {
     $generated = $form_state->get(self::GENERATED);
-    $flyer = $generated['flyer'] ?? (string) $node->get('field_flyer_description')->value;
+    $flyer = $generated
+      ? EventTextGenerator::flyerToHtml($generated['flyer'])
+      : (string) $node->get('field_flyer_description')->value;
     $description = $generated
       ? EventTextGenerator::paragraphsToHtml($generated['description'])
       : (string) $node->get('field_event_description')->value;
@@ -46,7 +47,7 @@ final class EventForm {
       'flyer' => [
         '#type' => 'item',
         '#title' => t('Flyer text'),
-        '#markup' => $flyer !== '' ? '<p>' . Html::escape($flyer) . '</p>' : $none,
+        '#markup' => $flyer !== '' ? $flyer : $none,
       ],
       'description' => [
         '#type' => 'item',

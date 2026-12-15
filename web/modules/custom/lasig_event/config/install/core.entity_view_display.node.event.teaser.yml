@@ -14,6 +14,7 @@ dependencies:
   - node.type.event
   module:
   - datetime
+  - text
   - user
 id: node.event.teaser
 targetEntityType: node
@@ -30,7 +31,7 @@ content:
     weight: 0
     region: content
   field_flyer_description:
-    type: basic_string
+    type: text_default
     label: hidden
     settings: {}
     third_party_settings: {}

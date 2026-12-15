@@ -26,7 +26,7 @@ class EventTextGenerator {
    * Bump when the prompt wording in this class changes in a way that should
    * regenerate existing events (`drush lasig-event:regenerate all`).
    */
-  public const PROMPT_VERSION = '2';
+  public const PROMPT_VERSION = '3';
 
   public function __construct(
     protected AiProviderPluginManager $aiProvider,
@@ -155,7 +155,8 @@ class EventTextGenerator {
     }
     $parts[] = "INPUT (JSON)\n" . json_encode($inputs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $parts[] = "Reply with only a JSON object and nothing else, in this form:\n"
-      . '{"flyer": "the flyer text", "description": ["first paragraph", "second paragraph"]}';
+      . '{"flyer": "the flyer text", "description": ["first paragraph", "second paragraph"]}' . "\n"
+      . 'In the flyer text you may use Markdown **bold** and *italic*. The description paragraphs are plain text.';
 
     return implode("\n\n", $parts);
   }
@@ -174,7 +175,7 @@ class EventTextGenerator {
       throw new \RuntimeException('The AI reply was missing the flyer text or the description.');
     }
 
-    $flyer = $this->clean((string) $data['flyer']);
+    $flyer = $this->cleanFlyer((string) $data['flyer']);
     $paragraphs = is_array($data['description'])
       ? $data['description']
       : preg_split('/\n\s*\n/', (string) $data['description']);
@@ -187,7 +188,26 @@ class EventTextGenerator {
   }
 
   /**
-   * Removes markup and formatting the style guides do not allow.
+   * Cleans the flyer text but keeps Markdown **bold** and *italic*.
+   */
+  protected function cleanFlyer(string $text): string {
+    $text = strip_tags($text);
+    $text = preg_replace('/^\s*#+.*$/mu', '', $text);
+    return trim(preg_replace('/\s+/u', ' ', $text));
+  }
+
+  /**
+   * Turns the flyer text into HTML: **bold** and *italic* (or _italic_).
+   */
+  public static function flyerToHtml(string $flyer): string {
+    $html = Html::escape($flyer);
+    $html = preg_replace('/\*\*(\S(?:.*?\S)?)\*\*/u', '<strong>$1</strong>', $html);
+    $html = preg_replace('/(?<![\w*])[*_](\S(?:.*?\S)?)[*_](?![\w*])/u', '<em>$1</em>', $html);
+    return '<p>' . $html . '</p>';
+  }
+
+  /**
+   * Removes markup and formatting the description does not allow.
    */
   protected function clean(string $text): string {
     $text = strip_tags($text);

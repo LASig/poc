@@ -62,7 +62,10 @@ class EventProcessor {
    */
   public function apply(NodeInterface $node, array $result, ?array $info = NULL): array {
     $info ??= $this->info($node);
-    $node->set('field_flyer_description', $result['flyer']);
+    $node->set('field_flyer_description', [
+      'value' => EventTextGenerator::flyerToHtml($result['flyer']),
+      'format' => 'basic_html',
+    ]);
     $node->set('field_event_description', [
       'value' => EventTextGenerator::paragraphsToHtml($result['description']),
       'format' => 'basic_html',

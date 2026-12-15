@@ -7,7 +7,9 @@ thanks**. The site then:
 
 - writes the **flyer text** (front page and listings) and the **event
   description** with the site's AI provider, following one style guide for
-  each, and
+  each. The flyer is engaging copy and may use bold and italic; the
+  description persuades with accurate, specific facts. Both use only facts
+  the editor gave and never mention dates or times. And it
 - fills the **agenda** from the start time with a fixed template, which the
   editor can then change freely.
 
