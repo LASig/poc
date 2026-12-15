@@ -10,7 +10,7 @@ rules: |-
   Use one tense throughout both texts.
 style_flyer: |-
   Purpose: engaging copy for the front page and listings. Its one job is to make people want to come. Being engaging matters more than being neutral.
-  Length: three to five sentences, about 60 to 110 words.
+  Length: two to four sentences, about 50 to 80 words in total.
   Content: open with the hook: the most exciting, surprising or impressive thing about the event or the presenters. Then who is presenting and why they are worth hearing: use their strongest credentials from INPUT, such as awards and honors, founding or leading an organization, landmark projects, firsts and well-known credits. End with what attendees will see, learn or get to ask.
   Voice: any voice that engages. It may speak as the chapter ("we", "us", "join us") or to the reader ("you"). Superlatives and exclamation marks are fine.
   Formatting: Markdown **bold** and *italic* may be used for emphasis, sparingly.

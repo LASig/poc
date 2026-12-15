@@ -129,3 +129,21 @@ function lasig_event_update_11004(): string {
   }
   return (string) t('Loaded the longer flyer style guide and the credentials guidance.');
 }
+
+/**
+ * Flyer text length: 50 to 80 words.
+ *
+ * Changes only the "Length:" line of the flyer style guide, so other edits
+ * made on the settings page are kept.
+ */
+function lasig_event_update_11005(): string {
+  $config = \Drupal::configFactory()->getEditable('lasig_event.settings');
+  $guide = (string) $config->get('style_flyer');
+  $line = 'Length: two to four sentences, about 50 to 80 words in total.';
+  $updated = preg_replace('/^Length:.*$/m', $line, $guide, 1, $count);
+  if (!$count) {
+    $updated = rtrim($guide) . "\n" . $line;
+  }
+  $config->set('style_flyer', $updated)->save();
+  return (string) t('Flyer text length set to 50 to 80 words.');
+}
