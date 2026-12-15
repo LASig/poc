@@ -1,7 +1,9 @@
 timezone: America/Los_Angeles
 rules: |-
   Use only facts given in INPUT. Never invent a venue, a link, a price, a date, a recording promise, a credential, an award or a project name. If something is not given, leave it out.
-  Write no dates, times or time zones. The page shows those from the event's date field.
+  Do not write this event's own date, start time or time zone: the page shows them from the event's date field.
+  Other dates given in INPUT stay, such as a software or film release date or an application or submission deadline.
+  If the notes say this event is on an unusual day or at an unusual time, the texts may point that out without a calendar date, for example "on Thursday, not the usual Tuesday" or "an hour earlier than usual".
   Mention whether the event is online or in person, free, or recorded only if the notes say so.
   Never mention information that is missing or absent (for example "there were no presenters" or "no talk").
   Do not repeat a name or phrase within a sentence, and name each organization once per text.
@@ -25,7 +27,7 @@ examples: |-
   EXAMPLE 1: Tour of Unreal 5
   Flyer text: CGPro takes us on a tour of Unreal 5's new capabilities with case studies during this FREE virtual production.
   Event description:
-  Unreal 5.0 was formally released with the promise of empowering next-generation real-time 3D content and experiences with greater freedom, fidelity, and flexibility than ever before. New features include Lumen, a fully dynamic global illumination and reflections system, Virtual Shadow Maps with high-resolution shadowing, World Partition Tool which breaks the world into grids which only load when needed and MetaHuman Character Creator which allows realistic characters to be created at will. CGPro School's founder and principal instructor, Edward Dawson-Taylor, introduces Unreal Engine 5 for beginners then takes us on a tour of UE5's new capabilities in this interactive virtual event featuring case studies with live demonstrations.
+  Unreal 5.0 was formally released in April 2022 with the promise of empowering next-generation real-time 3D content and experiences with greater freedom, fidelity, and flexibility than ever before. New features include Lumen, a fully dynamic global illumination and reflections system, Virtual Shadow Maps with high-resolution shadowing, World Partition Tool which breaks the world into grids which only load when needed and MetaHuman Character Creator which allows realistic characters to be created at will. CGPro School's founder and principal instructor, Edward Dawson-Taylor, introduces Unreal Engine 5 for beginners then takes us on a tour of UE5's new capabilities in this interactive virtual event featuring case studies with live demonstrations.
 
   EXAMPLE 2: The VFX of Dune
   Flyer text: Some are calling Dune the best sci-fi movie of the century! And a big reason for that are its amazing effects, bound by Denis Villeneuve's vision that they should look real, not over the top just because we can. Heads of all the DNEG departments that worked to make this a reality will speak with us about how they were able to accomplish that goal.

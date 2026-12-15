@@ -26,7 +26,7 @@ class EventTextGenerator {
    * Bump when the prompt wording in this class changes in a way that should
    * regenerate existing events (`drush lasig-event:regenerate all`).
    */
-  public const PROMPT_VERSION = '3';
+  public const PROMPT_VERSION = '4';
 
   public function __construct(
     protected AiProviderPluginManager $aiProvider,
@@ -103,7 +103,7 @@ class EventTextGenerator {
     $text = (string) $output->getNormalized()->getText();
 
     $parsed = $this->parse($text);
-    $warnings = $this->check($parsed);
+    $warnings = $this->check($parsed, $node->get('field_event_start')->value);
     foreach ($warnings as $warning) {
       $this->logger->warning('Event "@title": @warning', ['@title' => $inputs['title'], '@warning' => $warning]);
     }
@@ -218,20 +218,38 @@ class EventTextGenerator {
   }
 
   /**
-   * Flags texts that break the "no dates or times" rule.
+   * Flags texts that state the event's own date, start time or time zone.
    *
-   * The texts are kept; the warning goes to the log and the generation record.
+   * Other dates (a software release, a deadline) are allowed, and so is a
+   * weekday ("on Thursday, not the usual Tuesday"). The texts are kept; the
+   * warning goes to the log and the generation record.
    */
-  protected function check(array $parsed): array {
+  protected function check(array $parsed, ?string $stored_start): array {
     $warnings = [];
     $all = $parsed['flyer'] . ' ' . implode(' ', $parsed['description']);
-    if (preg_match('/\b\d{1,2}(:\d{2})?\s?(a\.?m\.?|p\.?m\.?)(?=\W|$)|\b(PST|PDT|EST|EDT|UTC|GMT)\b/i', $all)) {
-      $warnings[] = 'The text mentions a time or time zone.';
+    if (preg_match('/\b\d{1,2}(:\d{2})?\s?(a\.?m\.?|p\.?m\.?)(?=\W|$)|\b\d{1,2}:\d{2}\b|\b(PST|PDT|EST|EDT|UTC|GMT|Pacific time)\b/i', $all)) {
+      $warnings[] = 'The text mentions a clock time or time zone.';
     }
-    if (preg_match('/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\b/i', $all)) {
-      $warnings[] = 'The text mentions a date.';
+    if ($stored_start) {
+      $name = (string) $this->configFactory->get('lasig_event.settings')->get('timezone');
+      try {
+        $zone = new \DateTimeZone($name !== '' ? $name : 'America/Los_Angeles');
+      }
+      catch (\Exception) {
+        $zone = new \DateTimeZone('America/Los_Angeles');
+      }
+      $date = (new \DateTimeImmutable($stored_start, new \DateTimeZone('UTC')))->setTimezone($zone);
+      $month = $date->format('F');
+      $short = $date->format('M');
+      $day = $date->format('j');
+      $pattern = sprintf(
+        '/\b(%1$s|%2$s\.?)\s+%3$s(st|nd|rd|th)?\b|\b%3$s(st|nd|rd|th)?\s+(of\s+)?(%1$s|%2$s)\b|\b%4$s\/%3$s\b/i',
+        $month, $short, $day, $date->format('n')
+      );
+      if (preg_match($pattern, $all)) {
+        $warnings[] = "The text states the event's own date.";
+      }
     }
     return $warnings;
   }
-
 }

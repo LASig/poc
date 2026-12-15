@@ -9,7 +9,8 @@ thanks**. The site then:
   description** with the site's AI provider, following one style guide for
   each. The flyer is engaging copy and may use bold and italic; the
   description persuades with accurate, specific facts. Both use only facts
-  the editor gave and never mention dates or times. And it
+  the editor gave and never state the event's own date or start time
+  (other dates, such as a release date or a deadline, stay). And it
 - fills the **agenda** from the start time with a fixed template, which the
   editor can then change freely.
 
@@ -71,10 +72,13 @@ texts can be written later with the button.
 
 The prompt (`EventTextGenerator::buildPrompt()`) sends the title, notes and
 each presenter's name, job title, company and bio, plus the rules, style
-guides and examples. It asks for JSON back. Dates and times are never sent,
-and the model is told not to write any. The page shows them from the date
-field, so they cannot disagree with it. Texts that still mention a date or
-time are kept, and a warning goes to the log and the generation record.
+guides and examples. It asks for JSON back. The event's date and time are
+never sent, and the model is told not to write them: the page shows them from
+the date field, so they cannot disagree with it. Other dates in the notes,
+such as a release date or a submission deadline, are kept, and the texts may
+say the event is on an unusual day ("Thursday, not the usual Tuesday"). Texts
+that still state the event's own date or a clock time are kept, and a warning
+goes to the log and the generation record.
 
 ## Drush commands
 
