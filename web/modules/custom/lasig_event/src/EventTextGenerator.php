@@ -26,7 +26,7 @@ class EventTextGenerator {
    * Bump when the prompt wording in this class changes in a way that should
    * regenerate existing events (`drush lasig-event:regenerate all`).
    */
-  public const PROMPT_VERSION = '1';
+  public const PROMPT_VERSION = '2';
 
   public function __construct(
     protected AiProviderPluginManager $aiProvider,
@@ -97,7 +97,7 @@ class EventTextGenerator {
     }
 
     $provider = $this->aiProvider->createInstance($default['provider_id']);
-    $prompt = $this->buildPrompt($inputs, $this->timing($node));
+    $prompt = $this->buildPrompt($inputs);
     $input = new ChatInput([new ChatMessage('user', $prompt)]);
     $output = $provider->chat($input, $default['model_id'], ['lasig_event']);
     $text = (string) $output->getNormalized()->getText();
@@ -134,26 +134,14 @@ class EventTextGenerator {
   }
 
   /**
-   * Whether the event is upcoming or past, so the AI picks the right tense.
-   */
-  protected function timing(NodeInterface $node): string {
-    $start = $node->get('field_event_start')->value;
-    if (!$start) {
-      return 'upcoming';
-    }
-    // Stored as Y-m-d\TH:i:s in UTC, so a string comparison works.
-    return $start < gmdate('Y-m-d\TH:i:s', $this->time->getRequestTime()) ? 'past' : 'upcoming';
-  }
-
-  /**
    * Builds the single prompt sent to the model.
    */
-  protected function buildPrompt(array $inputs, string $timing): string {
+  protected function buildPrompt(array $inputs): string {
     $settings = $this->configFactory->get('lasig_event.settings');
     $examples = trim((string) $settings->get('examples'));
-    $tense = $timing === 'past'
-      ? 'The event has already happened: write in the past tense.'
-      : 'The event is upcoming: write in the present or future tense.';
+    // Always written as an announcement, even for events that have passed,
+    // so every event page reads the same way.
+    $tense = 'Write as if the event has not happened yet, in the present or future tense, even if its date has passed.';
 
     $parts = [
       'You write the public text for events of LA ACM SIGGRAPH, the Los Angeles professional chapter of ACM SIGGRAPH, the community for computer graphics and interactive techniques.',

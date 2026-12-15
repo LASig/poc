@@ -40,9 +40,8 @@ class AgendaBuilder {
     if (!$stored_start) {
       return '';
     }
-    $timezone = $this->configFactory->get('system.date')->get('timezone.default') ?: date_default_timezone_get();
     $start = (new \DateTimeImmutable($stored_start, new \DateTimeZone('UTC')))
-      ->setTimezone(new \DateTimeZone($timezone));
+      ->setTimezone($this->timezone());
 
     $lines = [];
     $template = (string) $this->configFactory->get('lasig_event.settings')->get('agenda_template');
@@ -55,6 +54,23 @@ class AgendaBuilder {
       $lines[] = $time->format('g:i a') . '  ' . $parts[1];
     }
     return implode("\n", $lines);
+  }
+
+  /**
+   * The time zone chapter events happen in.
+   *
+   * Fixed in the module's settings (America/Los_Angeles by default), so the
+   * agenda and the event time shown on the page always agree, whatever the
+   * site's or the viewer's own time zone is.
+   */
+  public function timezone(): \DateTimeZone {
+    $name = (string) $this->configFactory->get('lasig_event.settings')->get('timezone');
+    try {
+      return new \DateTimeZone($name !== '' ? $name : 'America/Los_Angeles');
+    }
+    catch (\Exception) {
+      return new \DateTimeZone('America/Los_Angeles');
+    }
   }
 
 }

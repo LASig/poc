@@ -24,7 +24,7 @@ content:
     type: datetime_default
     label: inline
     settings:
-      timezone_override: ''
+      timezone_override: America/Los_Angeles
       format_type: long
     third_party_settings: {}
     weight: 0

@@ -39,6 +39,13 @@ final class SettingsForm extends ConfigFormBase {
         ':url' => '/admin/config/ai/settings',
       ]) . '</p>',
     ];
+    $form['timezone'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Time zone events happen in'),
+      '#description' => $this->t('Used for the agenda and to show the event time, whatever time zone the viewer has.'),
+      '#options' => array_combine(\DateTimeZone::listIdentifiers(), \DateTimeZone::listIdentifiers()),
+      '#config_target' => 'lasig_event.settings:timezone',
+    ];
     $form['rules'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Rules for both texts'),

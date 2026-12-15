@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * @file
+ * Install and update functions for the LA SIGGRAPH events module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Show event times and build agendas in one fixed time zone (Pacific).
+ */
+function lasig_event_update_11001(): string {
+  $config = \Drupal::configFactory()->getEditable('lasig_event.settings');
+  if (!$config->get('timezone')) {
+    $config->set('timezone', 'America/Los_Angeles')->save();
+  }
+  $timezone = $config->get('timezone');
+
+  $storage = \Drupal::entityTypeManager()->getStorage('entity_view_display');
+  foreach (['node.event.default', 'node.event.teaser'] as $id) {
+    /** @var \Drupal\Core\Entity\Display\EntityViewDisplayInterface|null $display */
+    $display = $storage->load($id);
+    $component = $display?->getComponent('field_event_start');
+    if ($component) {
+      $component['settings']['timezone_override'] = $timezone;
+      $display->setComponent('field_event_start', $component)->save();
+    }
+  }
+  return (string) t('Event times and agendas now use @tz.', ['@tz' => $timezone]);
+}

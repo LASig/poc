@@ -65,7 +65,8 @@ final class LasigEventCommands extends DrushCommands {
       throw new \RuntimeException("$file must contain an object with an \"events\" list.");
     }
 
-    $timezone = new \DateTimeZone(\Drupal::config('system.date')->get('timezone.default') ?: date_default_timezone_get());
+    // Sample start times are in the chapter's event time zone.
+    $timezone = \Drupal::service('lasig_event.agenda')->timezone();
     $storage = $this->entityTypeManager->getStorage('node');
 
     foreach ($data['events'] as $sample) {
