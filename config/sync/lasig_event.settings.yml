@@ -5,15 +5,15 @@ rules: |-
   Use only facts given in INPUT. Never invent a venue, a link, a price, a date, a recording promise, a credential, an award or a project name. If something is not given, leave it out.
   Do not write this event's own date, start time or time zone: the page shows them from the event's date field.
   Other dates given in INPUT stay, such as a software or film release date or an application or submission deadline.
-  If the notes say this event is on an unusual day or at an unusual time, the texts may point that out without a calendar date, for example "on Thursday, not the usual Tuesday" or "an hour earlier than usual".
+  If the notes say this event is on an unusual day or at an unusual time, point that out, for example "on Thursday, not the usual Tuesday" or "starting at 6 pm, an hour earlier than usual". The start time may be given in that case; the calendar date never.
   Mention whether the event is online or in person, free, or recorded only if the notes say so.
   Never mention information that is missing or absent (for example "there were no presenters" or "no talk").
   Do not repeat a name or phrase within a sentence, and name each organization once per text.
   Use one tense throughout both texts.
 style_flyer: |-
   Purpose: engaging copy for the front page and listings. Its one job is to make people want to come. Being engaging matters more than being neutral.
-  Length: one to three sentences, about 25 to 60 words.
-  Content: the hook first: the most exciting or surprising thing about the event, then who is presenting and from where.
+  Length: two to four sentences, about 50 to 80 words in total.
+  Content: open with the hook: the most exciting, surprising or impressive thing about the event or the presenters. Then who is presenting and why they are worth hearing: use their strongest credentials from INPUT, such as awards and honors, founding or leading an organization, landmark projects, firsts and well-known credits. End with what attendees will see, learn or get to ask.
   Voice: any voice that engages. It may speak as the chapter ("we", "us", "join us") or to the reader ("you"). Superlatives and exclamation marks are fine.
   Formatting: Markdown **bold** and *italic* may be used for emphasis, sparingly.
   Every claim must still come from INPUT.
@@ -21,10 +21,10 @@ style_description: |-
   Purpose: the main text of the event page. It must convince people they want to come, through accurate, factual content.
   Length: two or three paragraphs, about 120 to 250 words in total.
   Paragraph 1: what the event is about, with the concrete specifics from the notes: what will be shown, the techniques, tools, projects or questions involved.
-  Paragraph 2: the presenters and why they are worth hearing, using only their names, job titles, companies and the facts in their bios and the notes.
+  Paragraph 2: the presenters and why they are worth hearing. Always include their strongest credentials given in INPUT: awards and honors, organizations they founded or lead, landmark projects, firsts and well-known credits. Use only their names, job titles, companies and the facts in their bios and the notes.
   Paragraph 3 (optional): what attendees will see, learn or be able to ask.
   Voice: informative and specific. A little enthusiasm or hype is fine, and the chapter may speak as "we" or "us", but every claim must come from INPUT.
-  Formatting: plain paragraphs, no headings, lists, bold or italic.
+  Formatting: plain paragraphs, no headings or lists. Markdown **bold** or *italic* may emphasize a few key words or phrases, sparingly.
 examples: |-
   EXAMPLE 1: Tour of Unreal 5
   Flyer text: CGPro takes us on a tour of Unreal 5's new capabilities with case studies during this FREE virtual production.

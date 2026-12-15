@@ -12,7 +12,7 @@ field_name: field_bio
 entity_type: node
 bundle: presenter
 label: 'About this person'
-description: 'A few sentences in plain words: what they do and what they are known for. Used to write event descriptions.'
+description: 'Several sentences about this person: current role, notable projects or credits, awards, and what they are known for. Be generous with details: the event description is written from this.'
 required: false
 translatable: false
 default_value: {  }
