@@ -1,0 +1,5 @@
+lasig_registration.node:
+  title: 'Registration'
+  route_name: lasig_registration.node
+  base_route: entity.node.canonical
+  weight: 20
