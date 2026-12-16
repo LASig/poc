@@ -1,8 +1,24 @@
 # LA SIGGRAPH calendar (`lasig_calendar`)
 
-Proof of concept for the community calendar: an EC member pastes an event
-announcement email, and the site adds the event and each of its deadlines to
-the calendar.
+Proof of concept for the community calendar: an EC member gives a web
+address or pastes an event announcement email, and the site adds the event
+and each of its deadlines to the calendar.
+
+## Web pages
+
+Give the event's page, or a page that links to it (a chapter's home page, an
+events listing, a newsletter). The site fetches the page, and a small model
+decides whether it is an event page or a hub. From a hub it follows the link
+to each upcoming event's own page ("Read more" or the title, never "View all"),
+up to **2 links deep** and **5 events** per address (both settings). Each event
+page is then screened and extracted like an email; the page itself is the
+more-info link if it names no other. An email that is only a link is handled
+the same way.
+
+Pages are fetched only over http(s), from hosts that resolve to public
+addresses (no localhost or private networks), with at most 5 redirects, 15
+seconds and 2 MB each. A page already processed (same address) is skipped
+unless "Process again" is ticked.
 
 ## How an email is processed
 
@@ -42,7 +58,7 @@ as `+02:00`, or `AoE`), shown in Pacific time, with the original zone kept in
 ## Use
 
 **Content → Add to calendar from an email** (`/admin/content/calendar-email`).
-Paste the email, including its Subject line if possible.
+Give a web page address, or paste the email including its Subject line.
 
 ## Month view
 

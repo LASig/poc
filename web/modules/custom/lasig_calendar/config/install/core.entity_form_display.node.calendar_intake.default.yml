@@ -8,6 +8,7 @@ dependencies:
   - field.field.node.calendar_intake.field_intake_record
   - field.field.node.calendar_intake.field_intake_verdict
   - node.type.calendar_intake
+  - field.field.node.calendar_intake.field_intake_url
   module:
   - options
 id: node.calendar_intake.default
@@ -54,3 +55,4 @@ hidden:
   status: true
   sticky: true
   uid: true
+  field_intake_url: true

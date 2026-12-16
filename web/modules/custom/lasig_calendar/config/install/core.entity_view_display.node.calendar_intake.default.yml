@@ -8,7 +8,9 @@ dependencies:
   - field.field.node.calendar_intake.field_intake_record
   - field.field.node.calendar_intake.field_intake_verdict
   - node.type.calendar_intake
+  - field.field.node.calendar_intake.field_intake_url
   module:
+  - link
   - options
   - user
 id: node.calendar_intake.default
@@ -43,6 +45,18 @@ content:
     settings: {}
     third_party_settings: {}
     weight: 3
+    region: content
+  field_intake_url:
+    type: link
+    label: inline
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: nofollow
+      target: _blank
+    third_party_settings: {}
+    weight: 1
     region: content
 hidden:
   field_intake_hash: true

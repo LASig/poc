@@ -8,7 +8,7 @@ id: node.calendar_intake.field_intake_email
 field_name: field_intake_email
 entity_type: node
 bundle: calendar_intake
-label: Email text
+label: Announcement text
 description: ''
 required: true
 translatable: false

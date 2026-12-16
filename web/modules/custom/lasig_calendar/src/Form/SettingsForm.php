@@ -60,6 +60,21 @@ final class SettingsForm extends ConfigFormBase {
       '#rows' => 14,
       '#config_target' => 'lasig_calendar.settings:extract_guide',
     ];
+    $form['max_hops'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Links to follow from a listing page'),
+      '#description' => $this->t('How many links deep to go from a home page or listing to reach an event page.'),
+      '#min' => 0,
+      '#max' => 4,
+      '#config_target' => 'lasig_calendar.settings:max_hops',
+    ];
+    $form['max_events'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Most events from one web address'),
+      '#min' => 1,
+      '#max' => 20,
+      '#config_target' => 'lasig_calendar.settings:max_events',
+    ];
     $form['auto_publish'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Publish complete items from legitimate emails automatically'),

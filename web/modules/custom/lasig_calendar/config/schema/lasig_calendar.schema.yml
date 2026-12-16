@@ -23,3 +23,9 @@ lasig_calendar.settings:
     auto_publish:
       type: boolean
       label: 'Publish complete items from legitimate emails automatically'
+    max_hops:
+      type: integer
+      label: 'How many links deep to follow from a listing page'
+    max_events:
+      type: integer
+      label: 'Most events taken from one web address'

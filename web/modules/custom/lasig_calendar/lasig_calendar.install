@@ -1,0 +1,50 @@
+<?php
+
+/**
+ * @file
+ * Install and update functions for the LA SIGGRAPH calendar module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Web pages as well as emails: source address field, limits and wording.
+ */
+function lasig_calendar_update_11001(): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('lasig_calendar');
+  $read = fn(string $name) => \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . "/$module_path/config/install/$name.yml");
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_intake_url')) {
+    \Drupal\field\Entity\FieldStorageConfig::create($read('field.storage.node.field_intake_url'))->save();
+  }
+  if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'calendar_intake', 'field_intake_url')) {
+    \Drupal\field\Entity\FieldConfig::create($read('field.field.node.calendar_intake.field_intake_url'))->save();
+  }
+  if ($field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'calendar_intake', 'field_intake_email')) {
+    $field->setLabel('Announcement text')->save();
+  }
+  if ($type = \Drupal\node\Entity\NodeType::load('calendar_intake')) {
+    $defaults = $read('node.type.calendar_intake');
+    $type->set('name', $defaults['name'])->set('description', $defaults['description'])->save();
+  }
+  $displays = \Drupal::entityTypeManager()->getStorage('entity_view_display');
+  if ($view = $displays->load('node.calendar_intake.default')) {
+    $view->setComponent('field_intake_url', $read('core.entity_view_display.node.calendar_intake.default')['content']['field_intake_url'])->save();
+  }
+
+  $defaults = $read('lasig_calendar.settings');
+  $config = \Drupal::configFactory()->getEditable('lasig_calendar.settings');
+  $config->set('max_hops', $config->get('max_hops') ?? $defaults['max_hops']);
+  $config->set('max_events', $config->get('max_events') ?? $defaults['max_events']);
+  foreach (['screen_guide', 'extract_guide'] as $key) {
+    $config->set($key, strtr((string) $config->get($key), [
+      'An email is LEGITIMATE' => 'An announcement (email or web page) is LEGITIMATE',
+      'An email is NOT LEGITIMATE' => 'An announcement is NOT LEGITIMATE',
+      'Take every fact from the EMAIL only.' => 'Take every fact from the ANNOUNCEMENT only.',
+      'If something is not in the email, use null.' => 'If something is not in the announcement, use null.',
+      "Do not copy the email's marketing text" => "Do not copy the announcement's marketing text",
+    ]));
+  }
+  $config->save();
+  return (string) t('Web pages can now be added to the calendar.');
+}
