@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the LA SIGGRAPH calendar module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for nodes.
+ *
+ * All-day items (dates given without a time) are stored at noon so the date
+ * never shifts; show the date alone, not "12:00 pm".
+ */
+function lasig_calendar_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  if ($node->bundle() !== 'community_event' || empty($build['field_ce_start'][0]) || !$node->get('field_ce_all_day')->value) {
+    return;
+  }
+  $stored = $node->get('field_ce_start')->value;
+  $zone = \Drupal::service('lasig_event.agenda')->timezone();
+  $date = (new \DateTimeImmutable($stored, new \DateTimeZone('UTC')))->setTimezone($zone);
+  $build['field_ce_start'][0] = [
+    '#markup' => t('@date (all day)', ['@date' => $date->format('l, F j, Y')]),
+  ];
+}
