@@ -40,7 +40,7 @@ has: title, start, agenda, flyer text, description, and three new fields:
 ## Setting up the accounts
 
 Secrets never go in settings, the database or Git. Each goes in a file
-outside the web root (next to the Gemini key), read through a Key.
+in `~/etc`, in the home folder and outside every web root, read through a Key.
 
 ### Zoom (account administrator)
 
@@ -65,18 +65,20 @@ outside the web root (next to the Gemini key), read through a Key.
 ### On the server
 
 ```bash
-cd ~/public/poc
-printf '%s' 'ZOOM-CLIENT-SECRET'   > ~/public/etc/zoom.secret.key
-printf '%s' 'EVENTBRITE-TOKEN'     > ~/public/etc/eventbrite.token.key
-chmod 600 ~/public/etc/zoom.secret.key ~/public/etc/eventbrite.token.key
+mkdir -p ~/etc && chmod 700 ~/etc
+nano ~/etc/zoom.secret.key        # paste the Zoom client secret, save
+nano ~/etc/eventbrite.token.key   # paste the Eventbrite private token, save
+chmod 600 ~/etc/*.key
 ```
 
 Then at **Configuration » System » Keys** add two keys (type
-Authentication, provider File) pointing at those files, and at
+Authentication, provider File, *Strip trailing line breaks* ticked) pointing
+at `/home/lasadmin/etc/zoom.secret.key` and `/home/lasadmin/etc/eventbrite.token.key`, and at
 **Configuration » Web services » Zoom and Eventbrite registration** enter the
 Zoom account ID and client ID, choose the two keys, and save. Then:
 
 ```bash
+cd ~/public/poc
 vendor/bin/drush lasig-registration:check      # tests both accounts, lists Eventbrite organizations
 vendor/bin/drush lasig-registration:preview 12 # what would be sent for event 12, nothing sent
 vendor/bin/drush lasig-registration:push 12 zoom
