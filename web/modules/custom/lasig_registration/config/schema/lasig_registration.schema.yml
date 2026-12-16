@@ -1,0 +1,46 @@
+lasig_registration.settings:
+  type: config_object
+  label: 'Zoom and Eventbrite registration settings'
+  mapping:
+    zoom_enabled:
+      type: boolean
+      label: 'Create Zoom registration pages'
+    zoom_kind:
+      type: string
+      label: 'Zoom webinar or meeting'
+    zoom_account_id:
+      type: string
+      label: 'Zoom account ID'
+    zoom_client_id:
+      type: string
+      label: 'Zoom client ID'
+    zoom_secret_key:
+      type: string
+      label: 'Key holding the Zoom client secret'
+    zoom_user:
+      type: string
+      label: 'Zoom host user'
+    eventbrite_enabled:
+      type: boolean
+      label: 'Create Eventbrite events'
+    eventbrite_token_key:
+      type: string
+      label: 'Key holding the Eventbrite private token'
+    eventbrite_organization_id:
+      type: string
+      label: 'Eventbrite organization ID'
+    eventbrite_listed:
+      type: boolean
+      label: 'List on Eventbrite search'
+    eventbrite_ticket_name:
+      type: label
+      label: 'Ticket name'
+    eventbrite_currency:
+      type: string
+      label: 'Currency'
+    default_capacity:
+      type: integer
+      label: 'Default ticket limit'
+    update_on_save:
+      type: boolean
+      label: 'Update linked pages when an event is saved'

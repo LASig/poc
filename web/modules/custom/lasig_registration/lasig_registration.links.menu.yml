@@ -1,0 +1,5 @@
+lasig_registration.settings:
+  title: 'Zoom and Eventbrite registration'
+  description: 'Chapter accounts and defaults used to create event registration pages.'
+  parent: system.admin_config_services
+  route_name: lasig_registration.settings
