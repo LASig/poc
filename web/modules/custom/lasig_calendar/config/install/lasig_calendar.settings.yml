@@ -1,0 +1,32 @@
+screen_provider: ''
+screen_model: ''
+extract_provider: ''
+extract_model: ''
+screen_guide: |-
+  The calendar lists events for people who work in computer graphics, animation, visual effects, games, immersive media (VR, AR, XR), real-time 3D, interactive techniques and related research.
+  An announcement (email or web page) is LEGITIMATE when all of these hold:
+  - It announces a specific event, or a call for papers, posters, talks or participation tied to a specific event, with at least an approximate date.
+  - The organizer is identifiable: a professional society (ACM, ACM SIGGRAPH and its chapters, IEEE, Eurographics and similar), a university or research lab, a museum, festival or studio, or a known industry conference.
+  - The event is relevant to the community above.
+  An announcement is NOT LEGITIMATE when any of these hold:
+  - Spam, phishing, or asks for passwords, payments or personal details.
+  - A predatory or fake conference: broad unrelated topic lists, guaranteed or very fast acceptance, publication for a fee with no real review, or organizers with no identifiable institution.
+  - Pure marketing or a product sale with no event, or a generic newsletter with no specific event.
+  - Unrelated to the community above.
+  When unsure, answer with low confidence rather than guessing.
+extract_guide: |-
+  Take every fact from the ANNOUNCEMENT only. Never invent a date, time, place, link or name. If something is not in the announcement, use null.
+  The main event is the conference, workshop, festival, screening, talk or meetup itself.
+  Every other dated item becomes its own milestone: submission deadlines (papers, posters, abstracts, demos, workshops, talks), notification dates, camera-ready dates, early-bird or discounted registration ending, and registration closing.
+  Give each milestone a title that names the event and the item, for example "IEEE VR 2027: paper submissions due".
+  For an event that runs several days, give the first day as "date" and the last day as "end_date".
+  Times: give the time as written, in 24-hour HH:MM, with its time zone as an IANA name (for example "America/New_York"), a UTC offset (for example "+02:00"), or "AoE" for Anywhere on Earth. If no time is given, time is null. If a time is given without a time zone, timezone is null.
+  Location: city and venue for in-person events; "Online (platform)" for virtual ones, for example "Online (Zoom)"; both for hybrid events. A milestone uses the event's location.
+  Links: "more_info_url" is the page about the event or the call; "registration_url" is the page to register or buy tickets. A milestone's link is the page about that item (for example the call for papers), or the event's page.
+  Descriptions: one to three sentences in your own words, saying what the event or milestone is and who it is for. Do not copy the announcement's marketing text, and do not repeat the date, time or location.
+auto_publish: true
+max_hops: 2
+max_events: 5
+trusted_hosts: |-
+  siggraph.org
+  lasiggraph.org

@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_intake_hash
+  - node.type.calendar_intake
+id: node.calendar_intake.field_intake_hash
+field_name: field_intake_hash
+entity_type: node
+bundle: calendar_intake
+label: Fingerprint
+description: Identifies the email so it is not processed again.
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: string

@@ -1,0 +1,14 @@
+name: 'LA SIGGRAPH calendar'
+type: module
+description: 'Community events and deadlines added from pasted announcement emails: an AI screens each email for legitimacy, then extracts the event and its deadlines.'
+package: 'LA ACM SIGGRAPH'
+core_version_requirement: ^11.2
+configure: lasig_calendar.settings
+dependencies:
+  - drupal:node
+  - drupal:datetime
+  - drupal:link
+  - drupal:options
+  - drupal:path
+  - ai:ai
+  - lasig_event:lasig_event

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_ce_registration
+  - node.type.community_event
+  module:
+  - link
+id: node.community_event.field_ce_registration
+field_name: field_ce_registration
+entity_type: node
+bundle: community_event
+label: Registration
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 16
+field_type: link
