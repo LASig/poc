@@ -27,3 +27,6 @@ extract_guide: |-
 auto_publish: true
 max_hops: 2
 max_events: 5
+trusted_hosts: |-
+  siggraph.org
+  lasiggraph.org

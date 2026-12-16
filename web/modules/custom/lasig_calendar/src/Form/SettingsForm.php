@@ -60,6 +60,13 @@ final class SettingsForm extends ConfigFormBase {
       '#rows' => 14,
       '#config_target' => 'lasig_calendar.settings:extract_guide',
     ];
+    $form['trusted_hosts'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Pre-approved sites'),
+      '#description' => $this->t('One site per line; subdomains are included (siggraph.org covers san-francisco.siggraph.org). Pages from these sites, and event pages reached from them, skip the legitimacy check and are published automatically when complete. Everything else waits for review.'),
+      '#rows' => 5,
+      '#config_target' => 'lasig_calendar.settings:trusted_hosts',
+    ];
     $form['max_hops'] = [
       '#type' => 'number',
       '#title' => $this->t('Links to follow from a listing page'),

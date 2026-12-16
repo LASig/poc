@@ -29,3 +29,6 @@ lasig_calendar.settings:
     max_events:
       type: integer
       label: 'Most events taken from one web address'
+    trusted_hosts:
+      type: text
+      label: 'Pre-approved sites, one per line'

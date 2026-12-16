@@ -48,3 +48,26 @@ function lasig_calendar_update_11001(): string {
   $config->save();
   return (string) t('Web pages can now be added to the calendar.');
 }
+
+/**
+ * Pre-approved sites, and updating items when an announcement changes.
+ *
+ * Adds the milestone key field (so a later announcement updates a deadline
+ * instead of adding a second one) and the pre-approved sites setting.
+ */
+function lasig_calendar_update_11002(): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('lasig_calendar');
+  $read = fn(string $name) => \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . "/$module_path/config/install/$name.yml");
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_ce_key')) {
+    \Drupal\field\Entity\FieldStorageConfig::create($read('field.storage.node.field_ce_key'))->save();
+  }
+  if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'community_event', 'field_ce_key')) {
+    \Drupal\field\Entity\FieldConfig::create($read('field.field.node.community_event.field_ce_key'))->save();
+  }
+  $config = \Drupal::configFactory()->getEditable('lasig_calendar.settings');
+  if ($config->get('trusted_hosts') === NULL) {
+    $config->set('trusted_hosts', $read('lasig_calendar.settings')['trusted_hosts'])->save();
+  }
+  return (string) t('Added pre-approved sites and milestone keys.');
+}

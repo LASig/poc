@@ -15,6 +15,7 @@ dependencies:
   - field.field.node.community_event.field_ce_start
   - field.field.node.community_event.field_ce_timezone
   - node.type.community_event
+  - field.field.node.community_event.field_ce_key
   module:
   - datetime
   - link
@@ -110,3 +111,4 @@ hidden:
   field_ce_intake: true
   field_ce_missing: true
   links: true
+  field_ce_key: true

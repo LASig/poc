@@ -68,6 +68,9 @@ class EmailIntake {
     $max_events = max(1, (int) ($settings->get('max_events') ?? 5));
 
     $results = [];
+    // Pre-approved sites (SIGGRAPH chapters) are trusted, and so is every
+    // event page reached by following their links.
+    $trusted = $this->isTrusted($url);
     $queue = [[trim($url), 0, []]];
     $seen = [];
     while ($queue && count($results) < $max_events) {
@@ -122,6 +125,7 @@ class EmailIntake {
         'requested' => $address,
         'title' => $page['title'],
         'followed_from' => $path,
+        'trusted' => $trusted,
       ]);
     }
     if (!$results) {
@@ -176,9 +180,18 @@ class EmailIntake {
     $this->source = $source;
 
     try {
-      // Stage 1: screening.
+      // Stage 1: screening. Pasted emails are assumed good, and pre-approved
+      // sites are trusted; only other web pages are screened.
       if ($force) {
         $record['screen'] = 'skipped (forced)';
+      }
+      elseif ($source === NULL) {
+        $record['screen'] = 'skipped (pasted email, assumed good)';
+        $reason = 'Pasted email, assumed good. Not shown publicly until reviewed.';
+      }
+      elseif (!empty($source['trusted'])) {
+        $record['screen'] = 'skipped (pre-approved site)';
+        $reason = 'From a pre-approved site.';
       }
       else {
         [$screen, $raw, $model] = $this->ask('screen', $this->screenPrompt($email, $source));
@@ -208,24 +221,44 @@ class EmailIntake {
         throw new \RuntimeException('The extraction did not return an event.');
       }
 
+      // An email that leaves details out but links to the event's site (as
+      // IEEE announcements do): read that page and extract again from both.
+      if ($source === NULL && $this->missing($data['event']) && ($link = $this->validUrl($data['event']['more_info_url'] ?? NULL))) {
+        try {
+          $page = $this->fetcher->fetch($link);
+          $combined = $email . "\n\n--- LINKED PAGE: " . $page['url'] . " ---\n" . $page['text'];
+          [$again, $raw2, $model2] = $this->ask('extract', $this->extractPrompt($combined, NULL));
+          if (!empty($again['event']) && is_array($again['event'])) {
+            $data = $again;
+          }
+          $record['linked_page'] = ['url' => $page['url'], 'model' => $model2, 'reply' => $raw2];
+        }
+        catch (\Throwable $e) {
+          $record['linked_page'] = ['url' => $link, 'error' => $e->getMessage()];
+        }
+      }
+
       $this->saveIntake($intake, 'legitimate', $reason ?? 'Processed without screening.', $record);
       $items = [];
-      $main = $this->createItem($data['event'], 'event', NULL, $intake);
+      $main = $this->saveItem($data['event'], 'event', NULL, $intake);
       $items[] = $main;
       foreach ($data['milestones'] ?? [] as $milestone) {
         if (is_array($milestone)) {
           $milestone += ['location' => $data['event']['location'] ?? NULL, 'more_info_url' => $data['event']['more_info_url'] ?? NULL];
-          $items[] = $this->createItem($milestone, (string) ($milestone['kind'] ?? 'deadline'), $main['node'], $intake);
+          $items[] = $this->saveItem($milestone, (string) ($milestone['kind'] ?? 'deadline'), $main['node'], $intake);
         }
       }
 
-      $record['items'] = array_map(fn($i) => ['nid' => $i['node']->id(), 'published' => $i['node']->isPublished(), 'missing' => $i['missing'], 'existing' => $i['existing']], $items);
+      $record['items'] = array_map(fn($i) => ['nid' => $i['node']->id(), 'published' => $i['node']->isPublished(), 'missing' => $i['missing'], 'updated' => $i['updated'], 'changes' => $i['changes']], $items);
       $this->saveIntake($intake, 'legitimate', $reason ?? 'Processed without screening.', $record);
 
       $published = count(array_filter($items, fn($i) => $i['node']->isPublished()));
+      $updated = count(array_filter($items, fn($i) => $i['updated']));
       return [
         'status' => 'created',
-        'message' => sprintf('%d calendar item(s) from this email: %d published, %d held for missing information.', count($items), $published, count($items) - $published),
+        'message' => sprintf('%d calendar item(s) from this announcement (%d updated from an earlier announcement): %d published, %d not published%s.',
+          count($items), $updated, $published, count($items) - $published,
+          ($source === NULL || empty($source['trusted'])) ? ' (only pre-approved sites are published automatically; review and publish the rest)' : ''),
         'intake' => $intake,
         'items' => $items,
       ];
@@ -239,12 +272,18 @@ class EmailIntake {
   }
 
   /**
-   * Creates (or finds) one calendar item.
+   * Creates a calendar item, or updates the one an earlier announcement made.
+   *
+   * Matching: a main event by its more-info link, else by its title; a
+   * milestone by its key (for example "papers-due") under the same main
+   * event, else by its title. An update changes the item in place as a new
+   * revision, so a moved deadline does not leave the old date behind.
    *
    * @return array
-   *   'node', 'missing' (required fields not found), 'existing' (bool).
+   *   'node', 'missing' (required fields not found), 'updated' (bool) and
+   *   'changes' (what an update changed).
    */
-  protected function createItem(array $item, string $kind, ?NodeInterface $main, NodeInterface $intake): array {
+  protected function saveItem(array $item, string $kind, ?NodeInterface $main, NodeInterface $intake): array {
     $kind = in_array($kind, ['event', 'deadline', 'early_bird', 'other'], TRUE) ? $kind : 'other';
     // From a web page, the page itself is the more-info link if none is given.
     if (empty($item['more_info_url']) && !empty($this->source['url'])) {
@@ -252,61 +291,138 @@ class EmailIntake {
     }
     $title = InputCleaner::line($item['title'] ?? '');
     $date = $this->validDate($item['date'] ?? NULL);
-
-    $missing = [];
-    foreach (self::REQUIRED as $key) {
-      $value = $key === 'date' ? $date : trim((string) ($item[$key] ?? ''));
-      if ($value === '' || $value === NULL) {
-        $missing[] = $key;
-      }
-    }
-
+    $missing = $this->missing($item);
     [$start, $all_day, $zone_label] = $this->start($date, $item['time'] ?? NULL, $item['timezone'] ?? NULL);
+    $key = $kind === 'event' ? '' : $this->key((string) ($item['key'] ?? ''));
 
-    // The same item from another email: keep the one already on the calendar.
-    if ($title !== '' && $start) {
-      $existing = $this->storage()->getQuery()->accessCheck(FALSE)
-        ->condition('type', 'community_event')
-        ->condition('title', $title)
-        ->condition('field_ce_start', substr($start, 0, 10) . '%', 'LIKE')
-        ->range(0, 1)->execute();
-      if ($existing) {
-        return ['node' => $this->storage()->load(reset($existing)), 'missing' => [], 'existing' => TRUE];
-      }
-    }
-
-    $publish = $missing === [] && (bool) $this->configFactory->get('lasig_calendar.settings')->get('auto_publish');
     $values = [
-      'type' => 'community_event',
-      'title' => $title !== '' ? $title : '(untitled item from email)',
-      'status' => $publish ? 1 : 0,
+      'title' => $title !== '' ? $title : '(untitled item)',
       'field_ce_kind' => $kind,
+      'field_ce_key' => $key,
       'field_ce_all_day' => $all_day ? 1 : 0,
       'field_ce_timezone' => $zone_label,
       'field_ce_description' => InputCleaner::block($item['description'] ?? ''),
       'field_ce_location' => InputCleaner::line($item['location'] ?? ''),
       'field_ce_missing' => $missing ? 'Missing: ' . implode(', ', $missing) : '',
       'field_ce_intake' => $intake->id(),
+      'field_ce_start' => $start,
+      'field_ce_end' => $this->validDate($item['end_date'] ?? NULL),
+      'field_ce_link' => ($url = $this->validUrl($item['more_info_url'] ?? NULL)) ? ['uri' => $url] : NULL,
+      'field_ce_registration' => ($url = $this->validUrl($item['registration_url'] ?? NULL)) ? ['uri' => $url] : NULL,
+      'field_ce_main_event' => $main?->id(),
     ];
-    if ($start) {
-      $values['field_ce_start'] = $start;
-    }
-    if ($end = $this->validDate($item['end_date'] ?? NULL)) {
-      $values['field_ce_end'] = $end;
-    }
-    if ($url = $this->validUrl($item['more_info_url'] ?? NULL)) {
-      $values['field_ce_link'] = ['uri' => $url];
-    }
-    if ($url = $this->validUrl($item['registration_url'] ?? NULL)) {
-      $values['field_ce_registration'] = ['uri' => $url];
-    }
-    if ($main) {
-      $values['field_ce_main_event'] = $main->id();
+
+    // Published automatically only from pre-approved sites, and only when
+    // complete. Pasted emails and other sites wait for review.
+    $trusted = !empty($this->source['trusted']);
+    $publish = $trusted && $missing === [] && (bool) $this->configFactory->get('lasig_calendar.settings')->get('auto_publish');
+
+    $existing = $this->match($kind, $title, $key, $values['field_ce_link']['uri'] ?? NULL, $main);
+    if ($existing) {
+      $changes = [];
+      foreach (['field_ce_start' => 'date', 'field_ce_end' => 'last day', 'field_ce_location' => 'location', 'field_ce_link' => 'link'] as $field => $label) {
+        $old = $existing->get($field)->isEmpty() ? NULL : ($field === 'field_ce_link' ? $existing->get($field)->uri : $existing->get($field)->value);
+        $new = is_array($values[$field]) ? ($values[$field]['uri'] ?? NULL) : $values[$field];
+        if ($new !== NULL && $new !== '' && $old !== $new) {
+          $changes[] = $label;
+        }
+      }
+      foreach ($values as $field => $value) {
+        // Keep what the earlier announcement gave when this one leaves it out.
+        if ($value === NULL || $value === '' || ($field === 'title' && $title === '')) {
+          continue;
+        }
+        $existing->set($field, $value);
+      }
+      $existing->set('field_ce_missing', $values['field_ce_missing']);
+      if ($publish) {
+        $existing->setPublished();
+      }
+      $existing->setNewRevision(TRUE);
+      $existing->setRevisionLogMessage('Updated from "' . $intake->label() . '"' . ($changes ? ': ' . implode(', ', $changes) . ' changed.' : '.'));
+      $existing->save();
+      return ['node' => $existing, 'missing' => $missing, 'updated' => TRUE, 'changes' => $changes];
     }
 
-    $node = $this->storage()->create($values);
+    $node = $this->storage()->create(['type' => 'community_event', 'status' => $publish ? 1 : 0] + array_filter($values, fn($v) => $v !== NULL && $v !== ''));
     $node->save();
-    return ['node' => $node, 'missing' => $missing, 'existing' => FALSE];
+    return ['node' => $node, 'missing' => $missing, 'updated' => FALSE, 'changes' => []];
+  }
+
+  /**
+   * Finds the item an earlier announcement created for the same thing.
+   */
+  protected function match(string $kind, string $title, string $key, ?string $link, ?NodeInterface $main): ?NodeInterface {
+    $query = fn() => $this->storage()->getQuery()->accessCheck(FALSE)->condition('type', 'community_event')->range(0, 1);
+
+    if ($kind === 'event') {
+      if ($link) {
+        $variants = array_unique([$link, rtrim($link, '/'), rtrim($link, '/') . '/']);
+        $ids = $query()->condition('field_ce_kind', 'event')->condition('field_ce_link.uri', $variants, 'IN')->execute();
+        if ($ids) {
+          return $this->storage()->load(reset($ids));
+        }
+      }
+      if ($title !== '') {
+        $ids = $query()->condition('field_ce_kind', 'event')->condition('title', $title)->execute();
+        return $ids ? $this->storage()->load(reset($ids)) : NULL;
+      }
+      return NULL;
+    }
+
+    if (!$main || $main->isNew()) {
+      return NULL;
+    }
+    if ($key !== '' && $key !== 'other') {
+      $ids = $query()->condition('field_ce_main_event', $main->id())->condition('field_ce_key', $key)->execute();
+      if ($ids) {
+        return $this->storage()->load(reset($ids));
+      }
+    }
+    if ($title !== '') {
+      $ids = $query()->condition('field_ce_main_event', $main->id())->condition('title', $title)->execute();
+      return $ids ? $this->storage()->load(reset($ids)) : NULL;
+    }
+    return NULL;
+  }
+
+  /**
+   * Required fields an item is missing.
+   */
+  protected function missing(array $item): array {
+    $missing = [];
+    foreach (self::REQUIRED as $field) {
+      $value = $field === 'date' ? $this->validDate($item['date'] ?? NULL) : trim((string) ($item[$field] ?? ''));
+      if ($value === '' || $value === NULL) {
+        $missing[] = $field;
+      }
+    }
+    return $missing;
+  }
+
+  /**
+   * Normalizes a milestone key, for example "Papers Due" -> "papers-due".
+   */
+  protected function key(string $key): string {
+    return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($key)), '-');
+  }
+
+  /**
+   * Whether an address is on a pre-approved site (or a subdomain of one).
+   */
+  public function isTrusted(string $url): bool {
+    $host = strtolower((string) parse_url(trim($url), PHP_URL_HOST));
+    if ($host === '') {
+      return FALSE;
+    }
+    $list = (string) $this->configFactory->get('lasig_calendar.settings')->get('trusted_hosts');
+    foreach (preg_split('/\s+/', strtolower($list)) as $trusted) {
+      $trusted = trim($trusted, ". \t");
+      if ($trusted !== '' && ($host === $trusted || str_ends_with($host, '.' . $trusted))) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
   /**
@@ -420,11 +536,12 @@ class EmailIntake {
         'title' => 'string', 'kind' => 'deadline | early_bird | other', 'date' => 'YYYY-MM-DD or null',
         'time' => 'HH:MM or null', 'timezone' => 'string or null', 'description' => 'string',
         'more_info_url' => 'string or null',
+        'key' => 'one of: abstracts-due, papers-due, posters-due, demos-due, workshops-due, tutorials-due, panels-due, art-due, other-submissions-due, notification, camera-ready, early-bird-ends, registration-closes, other',
       ]],
     ];
     return implode("\n\n", [
       'You extract calendar items from an event announcement for the community calendar of LA ACM SIGGRAPH.',
-      "RULES\n" . $guide,
+      "RULES\n" . $guide . "\nGive every milestone a key from the list in the shape below; the same kind of deadline always gets the same key, so a later announcement updates it instead of adding a new one.",
       'ANNOUNCEMENT (' . ($source ? 'web page ' . $source['url'] . '; if no other page about the event is given, its more_info_url is this page' : 'email') . ")\n" . $email,
       "Reply with only a JSON object and nothing else, in this shape (milestones may be an empty list):\n"
       . json_encode($shape, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
