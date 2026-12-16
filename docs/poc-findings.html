@@ -13,6 +13,7 @@
   <tbody>
     <tr><td>Event builder: editors enter a few facts; the site writes the flyer text, the description and the agenda</td><td><code>lasig_event</code></td><td>Tested and tuned; merged (<a href="https://github.com/LASig/poc/pull/1">#1</a>, <a href="https://github.com/LASig/poc/pull/2">#2</a>)</td></tr>
     <tr><td>Community calendar: announcement emails and web pages are checked, extracted and added as events and deadlines</td><td><code>lasig_calendar</code></td><td>Built and installed; testing with real announcements (<a href="https://github.com/LASig/poc/pull/3">#3</a>)</td></tr>
+    <tr><td>Registration pages: buttons make the event's Zoom webinar and Eventbrite draft with the chapter accounts, and keep them up to date</td><td><code>lasig_registration</code></td><td>Built, not yet installed; needs the chapter account keys (<a href="https://github.com/LASig/poc/pull/5">#5</a>)</td></tr>
   </tbody>
 </table>
 
@@ -131,6 +132,18 @@
   <li><strong>Changes to the September 2026 extraction rules:</strong> deadlines are now their own calendar items, where before they were notes only. The rule against publishing items with missing fields still applies, now as the hold-unpublished step.</li>
 </ul>
 
+<h2>Registration pages: decisions</h2>
+
+<ul>
+  <li><strong>Accounts:</strong> the chapter's own Zoom and Eventbrite accounts, set up by their administrator. Zoom uses a Server-to-Server OAuth app (account ID and client ID in settings, client secret in a Key). Eventbrite uses the account's private token (in a Key) and the organization ID.</li>
+  <li><strong>Inputs:</strong> nothing new to write. The pages use the title, start, agenda, flyer text and description, plus three new fields: Format (online, in person, hybrid), Venue (three lines: name, street, "City, ST 90000") and Ticket limit (default 100).</li>
+  <li><strong>Zoom:</strong> a webinar by default (a meeting with registration is a setting). Registration is approved automatically and opens at once. Length runs to the agenda's last time.</li>
+  <li><strong>Eventbrite:</strong> made as a draft with free tickets, so an EC member checks and publishes it. The summary is the flyer's opening (up to 140 characters); the description is the flyer, the description, the agenda in Pacific time and links. Hybrid events link to the Zoom registration.</li>
+  <li><strong>Changes:</strong> saving a linked event sends only what changed. A failure shows a warning and never blocks the save. Nothing is ever deleted on Zoom or Eventbrite; "Unlink" only forgets the page on the site.</li>
+  <li><strong>Event page:</strong> shows the Zoom link at once, and the Eventbrite link only once the event is live there.</li>
+  <li><strong>Records:</strong> IDs and fingerprints of what was sent are kept in the key-value store, so making a page never re-saves the event.</li>
+</ul>
+
 <h2>Requirements collected, not yet built</h2>
 
 <ul>
@@ -139,7 +152,6 @@
   <li><strong>Executive Council calendar:</strong> Executive Council only, with event-preparation deadlines generated from each event's date by a template, yearly duties entered once as repeating items, a calendar subscription (iCal), and each item owned by a role. No such calendar exists today, and the dates aren't written down.</li>
   <li><strong>Season planning calendar:</strong> made around July as the year's list of events, from which the monthly events are taken. It's kept as a permanent record, linking each planned item separately to its month and to its event. Today it's a spreadsheet, a document or several emails.</li>
   <li><strong>Executive Council-only pages:</strong> season-plan and Executive Council pages need a finished view that Executive Council members can see and the public cannot, as event pages have today.</li>
-  <li><strong>Buttons to create a Zoom webinar and an Eventbrite page</strong> from an event.</li>
   <li><strong>A new Drupal 11 theme</strong> after release. The initial release keeps today's look through a copy of Conference Lite.</li>
 </ul>
 
@@ -186,6 +198,7 @@ vendor/bin/drush pm:install lasig_event lasig_calendar calendar_view -y</code></
   <li><input type="checkbox" disabled> Default Chat provider and model set; consider a stronger model than Flash-Lite. Optionally separate screening and extraction models for the calendar.</li>
   <li><input type="checkbox" disabled> Permissions: an Executive Council role with "Add to the calendar from announcement emails" and create/edit Event and Presenter. Administrators only for the two settings pages.</li>
   <li><input type="checkbox" disabled> Executive Council-only visibility for unpublished items and future Executive Council pages, replacing whatever Nodeaccess or Group provides on the live site.</li>
+  <li><input type="checkbox" disabled> Zoom and Eventbrite: the chapter Zoom Server-to-Server OAuth app and the Eventbrite private token, each in a key file outside every web root; <code>drush lasig-registration:check</code> passes. The Registration tab permission for the Executive Council role.</li>
   <li><input type="checkbox" disabled> Front page: published events promoted, showing the flyer teaser. The calendar page at <code>/calendar</code>.</li>
 </ul>
 
@@ -194,6 +207,7 @@ vendor/bin/drush pm:install lasig_event lasig_calendar calendar_view -y</code></
 <ul>
   <li><strong>Event builder:</strong> load <code>scripts/sample-events.json</code> with <code>drush lasig-event:load-samples</code>, and compare the results with the tuned results on the test site.</li>
   <li><strong>Calendar:</strong> paste a set of real announcement emails, at least one of them junk, and check the verdicts, deadlines, time zones and what's held for review.</li>
+  <li><strong>Registration pages:</strong> for a future test event, make the Zoom webinar and the Eventbrite draft, change the flyer and the ticket limit, save, and check both pages followed. Delete the test pages afterwards.</li>
   <li><strong>From scratch in the browser:</strong> create one event, including adding a new presenter inline and pasting notes from Word.</li>
 </ul>
 
