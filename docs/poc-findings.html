@@ -12,7 +12,7 @@
   </thead>
   <tbody>
     <tr><td>Event builder: editors enter a few facts; the site writes the flyer text, the description and the agenda</td><td><code>lasig_event</code></td><td>Tested and tuned; merged (<a href="https://github.com/LASig/poc/pull/1">#1</a>, <a href="https://github.com/LASig/poc/pull/2">#2</a>)</td></tr>
-    <tr><td>Community calendar: pasted announcement emails are screened, extracted and added as events and deadlines</td><td><code>lasig_calendar</code></td><td>Built, not yet tested (<a href="https://github.com/LASig/poc/pull/3">#3</a>)</td></tr>
+    <tr><td>Community calendar: announcement emails and web pages are checked, extracted and added as events and deadlines</td><td><code>lasig_calendar</code></td><td>Built and installed; testing with real announcements (<a href="https://github.com/LASig/poc/pull/3">#3</a>)</td></tr>
   </tbody>
 </table>
 
@@ -109,11 +109,22 @@
 <h2>Community calendar: decisions</h2>
 
 <ul>
-  <li><strong>Intake:</strong> an Executive Council member pastes the email at <code>/admin/content/calendar-email</code>.</li>
-  <li><strong>Two stages:</strong> a small model screens for legitimacy, and only legitimate emails go to the extraction model. Each stage can use its own model.</li>
-  <li><strong>Not legitimate:</strong> nothing is added, and the email is flagged by its fingerprint so it isn't processed again. A "Process again" box overrides this. An unsure screening is marked for review.</li>
+  <li><strong>Intake:</strong> an Executive Council member gives a web address or pastes an email at <code>/admin/content/calendar-email</code>. The page lists the rules and restrictions below. Emails are pasted by hand for now; a mailbox feeding emails in automatically comes later.</li>
+  <li><strong>Web addresses:</strong> the site fetches the page. A small model decides whether it's an event page or a hub (home page, listing, newsletter). From a hub, the site follows the link to each upcoming event's own page, up to 2 links deep and 5 events per address. Only public http(s) addresses are allowed, with limits of 15 seconds, 2 MB and 5 redirects per page.</li>
+  <li><strong>Trust by source:</strong>
+    <ul>
+      <li><strong>Pre-approved sites</strong> (SIGGRAPH chapter sites; setting, default siggraph.org and lasiggraph.org with subdomains) skip the legitimacy check and are published automatically when complete. So are events reached from their links.</li>
+      <li><strong>Pasted emails</strong> are assumed good, so they get no check, but they're never shown publicly until reviewed.</li>
+      <li><strong>Other web addresses</strong> are checked for legitimacy and never published automatically.</li>
+    </ul>
+  </li>
+  <li><strong>Emails that point elsewhere:</strong> IEEE announcements rarely come from ieee.org, but they link to an IEEE site with the remaining details. When an email leaves required details out and gives a link, that page is read, and the event is extracted from both.</li>
+  <li><strong>Two stages:</strong> where checking applies, a small model screens for legitimacy, and only legitimate announcements go to the extraction model. Each stage can use its own model.</li>
+  <li><strong>Not legitimate:</strong> nothing is added, and the announcement is flagged by its fingerprint or address so it isn't processed again. A "Process again" box overrides this. An unsure screening is marked for review.</li>
+  <li><strong>Changed dates:</strong> conferences often change submission dates. A later announcement updates the items an earlier one created, as a new revision recording what changed, rather than adding a second item. A main event is matched by its more-info link or title. A deadline is matched by a key, such as <code>papers-due</code> or <code>early-bird-ends</code>, under the same event.</li>
+  <li><strong>Past dates</strong> stay on the calendar. By default the calendar shows the current month onward.</li>
   <li><strong>Every dated item becomes its own calendar item,</strong> linked to the main event: submission deadlines, notification dates, early-bird rates. Each has a title, date, time, description, location and more-info link. A deadline takes the event's location, and the link to its own page, such as the call for papers.</li>
-  <li><strong>Publishing:</strong> an item is published automatically when the email is legitimate and the item has every required detail. Otherwise it's held unpublished, with what's missing listed.</li>
+  <li><strong>Publishing:</strong> an item is published automatically only when it comes from a pre-approved site and has every required detail. Everything else is held unpublished, with anything missing listed.</li>
   <li><strong>Missing times:</strong> a date without a time becomes an all-day item and is published (confirmed).</li>
   <li><strong>Time zones:</strong> times are stored from the zone the email states (a named zone, an offset, or AoE) and shown in Pacific, with the original zone kept. An AoE deadline therefore appears on the following morning in Pacific time, when it actually passes in Los Angeles.</li>
   <li><strong>Month grid:</strong> <a href="https://www.drupal.org/project/calendar_view">Calendar View</a>. It supports Drupal 11, needs no JavaScript, and one view can show several content types by their own date fields. The view is built once in the Views UI and exported.</li>
@@ -123,7 +134,8 @@
 <h2>Requirements collected, not yet built</h2>
 
 <ul>
-  <li><strong>Chapter-website checks:</strong> the calendar also checks the websites of selected SIGGRAPH chapters for upcoming events.</li>
+  <li><strong>Automatic chapter-website checks:</strong> visiting the selected SIGGRAPH chapter sites on a schedule. Adding a chapter site's address by hand already works; a scheduled run could reuse the same code.</li>
+  <li><strong>A mailbox</strong> that feeds announcement emails in automatically, with screening applied to them.</li>
   <li><strong>Executive Council calendar:</strong> Executive Council only, with event-preparation deadlines generated from each event's date by a template, yearly duties entered once as repeating items, a calendar subscription (iCal), and each item owned by a role. No such calendar exists today, and the dates aren't written down.</li>
   <li><strong>Season planning calendar:</strong> made around July as the year's list of events, from which the monthly events are taken. It's kept as a permanent record, linking each planned item separately to its month and to its event. Today it's a spreadsheet, a document or several emails.</li>
   <li><strong>Executive Council-only pages:</strong> season-plan and Executive Council pages need a finished view that Executive Council members can see and the public cannot, as event pages have today.</li>
