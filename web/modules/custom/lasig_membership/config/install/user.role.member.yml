@@ -1,0 +1,11 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - lasig_membership
+id: member
+label: Member
+weight: 3
+is_admin: false
+permissions: {  }

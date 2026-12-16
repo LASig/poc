@@ -1,0 +1,4 @@
+import members:
+  title: 'Manage members'
+  description: 'Upload member lists, which creates and updates accounts, and see the members list and expiration dates.'
+  restrict access: true

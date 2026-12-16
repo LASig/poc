@@ -1,0 +1,69 @@
+<?php
+
+/**
+ * @file
+ * Member accounts, bulk uploads and expiring memberships.
+ *
+ * Members are user accounts with the Member role, a first and last name and
+ * a "Membership expires" date. Uploads create or renew them; once a day
+ * cron removes the Member role from memberships that have ended. See
+ * README.md.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_cron().
+ *
+ * Runs once a day at most.
+ */
+function lasig_membership_cron(): void {
+  $state = \Drupal::state();
+  $manager = \Drupal::service('lasig_membership.manager');
+  $today = $manager->today()->format('Y-m-d');
+  if ($state->get('lasig_membership.expired_on') === $today) {
+    return;
+  }
+  $manager->expire();
+  $state->set('lasig_membership.expired_on', $today);
+}
+
+/**
+ * Implements hook_entity_field_access().
+ *
+ * Only member managers and user administrators change expiration dates.
+ * Members may see their own; nobody else sees anyone's.
+ */
+function lasig_membership_entity_field_access(string $operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {
+  if ($field_definition->getName() !== 'field_member_expires' || $field_definition->getTargetEntityTypeId() !== 'user') {
+    return AccessResult::neutral();
+  }
+  $manager = $account->hasPermission('import members') || $account->hasPermission('administer users');
+  if ($operation === 'edit') {
+    return AccessResult::forbiddenIf(!$manager)->cachePerPermissions();
+  }
+  $own = $items && (int) $items->getEntity()->id() === (int) $account->id();
+  return AccessResult::forbiddenIf(!$manager && !$own)->cachePerPermissions()->cachePerUser();
+}
+
+/**
+ * Implements hook_user_format_name_alter().
+ *
+ * Shows "First Last" instead of the username, which is the email address.
+ */
+function lasig_membership_user_format_name_alter(string &$name, AccountInterface $account): void {
+  if (!$account instanceof UserInterface || !$account->hasField('field_first_name')) {
+    return;
+  }
+  $full = trim($account->get('field_first_name')->value . ' ' . $account->get('field_last_name')->value);
+  if ($full !== '') {
+    $name = $full;
+  }
+}

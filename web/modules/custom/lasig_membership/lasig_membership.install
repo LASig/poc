@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for the membership module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
+
+/**
+ * Implements hook_install().
+ *
+ * Puts the names at the top of the account form, and the expiration date on
+ * the form and the profile.
+ */
+function lasig_membership_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  $form = EntityFormDisplay::load('user.user.default') ?? EntityFormDisplay::create(['targetEntityType' => 'user', 'bundle' => 'user', 'mode' => 'default', 'status' => TRUE]);
+  $form
+    ->setComponent('field_first_name', ['type' => 'string_textfield', 'weight' => -20])
+    ->setComponent('field_last_name', ['type' => 'string_textfield', 'weight' => -19])
+    ->setComponent('field_member_expires', ['type' => 'datetime_default', 'weight' => -18])
+    ->save();
+  $view = EntityViewDisplay::load('user.user.default') ?? EntityViewDisplay::create(['targetEntityType' => 'user', 'bundle' => 'user', 'mode' => 'default', 'status' => TRUE]);
+  $view
+    ->setComponent('field_member_expires', [
+      'type' => 'datetime_custom',
+      'label' => 'inline',
+      'weight' => 10,
+      'settings' => ['date_format' => 'F j, Y', 'timezone_override' => ''],
+    ])
+    ->save();
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function lasig_membership_uninstall(bool $is_syncing): void {
+  \Drupal::state()->delete('lasig_membership.expired_on');
+}
