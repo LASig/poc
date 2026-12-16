@@ -14,6 +14,7 @@
     <tr><td>Event builder: editors enter a few facts; the site writes the flyer text, the description and the agenda</td><td><code>lasig_event</code></td><td>Tested and tuned; merged (<a href="https://github.com/LASig/poc/pull/1">#1</a>, <a href="https://github.com/LASig/poc/pull/2">#2</a>)</td></tr>
     <tr><td>Community calendar: announcement emails and web pages are checked, extracted and added as events and deadlines</td><td><code>lasig_calendar</code></td><td>Built and installed; testing with real announcements (<a href="https://github.com/LASig/poc/pull/3">#3</a>)</td></tr>
     <tr><td>Registration pages: buttons make the event's Zoom webinar and Eventbrite draft with the chapter accounts, and keep them up to date</td><td><code>lasig_registration</code></td><td>Built, not yet installed; needs the chapter account keys (<a href="https://github.com/LASig/poc/pull/5">#5</a>)</td></tr>
+    <tr><td>Membership: member accounts from a bulk upload, with expiration dates and a members list</td><td><code>lasig_membership</code></td><td>Built, not yet installed (<a href="https://github.com/LASig/poc/pull/6">#6</a>)</td></tr>
   </tbody>
 </table>
 
@@ -142,6 +143,18 @@
   <li><strong>Changes:</strong> saving a linked event sends only what changed. A failure shows a warning and never blocks the save. Nothing is ever deleted on Zoom or Eventbrite; "Unlink" only forgets the page on the site.</li>
   <li><strong>Event page:</strong> shows the Zoom link at once, and the Eventbrite link only once the event is live there.</li>
   <li><strong>Records:</strong> IDs and fingerprints of what was sent are kept in the key-value store, so making a page never re-saves the event.</li>
+</ul>
+
+<h2>Membership: decisions</h2>
+
+<ul>
+  <li><strong>Members are user accounts</strong> with the Member role, first and last name, and a "Membership expires" date. The username is the email address, so members sign in with it; the site shows "First Last".</li>
+  <li><strong>Bulk upload:</strong> paste from a spreadsheet or upload a CSV. Needs first name, last name and email; a row's own expiration date is optional. A preview lists each row as new, renewal or skipped (with the reason) before anything changes.</li>
+  <li><strong>Expiration:</strong> set by the operator for the upload. The default is the end of the current month, one year on (length is a setting). A membership runs through its expiration day.</li>
+  <li><strong>Renewals:</strong> an email that already has an account is renewed. A later date already on the account is kept unless the operator allows shortening. Names on existing accounts are kept; blocked accounts stay blocked.</li>
+  <li><strong>Emails:</strong> off by default. When on, new members get core's welcome email with a link to set a password.</li>
+  <li><strong>Expiry:</strong> cron removes the Member role the day after a membership ends; the account and date stay, and a renewal restores the role.</li>
+  <li><strong>Privacy:</strong> only member managers and user administrators see or change expiration dates; members see their own.</li>
 </ul>
 
 <h2>Requirements collected, not yet built</h2>
