@@ -1,0 +1,11 @@
+services:
+  logger.channel.lasig_membership:
+    parent: logger.channel_base
+    arguments: ['lasig_membership']
+
+  lasig_membership.parser:
+    class: Drupal\lasig_membership\MemberListParser
+
+  lasig_membership.manager:
+    class: Drupal\lasig_membership\MembershipManager
+    arguments: ['@entity_type.manager', '@config.factory', '@datetime.time', '@logger.channel.lasig_membership', '@password_generator']

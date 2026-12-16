@@ -1,0 +1,5 @@
+lasig_membership.import:
+  title: 'Upload members'
+  route_name: lasig_membership.import
+  appears_on:
+    - lasig_membership.list

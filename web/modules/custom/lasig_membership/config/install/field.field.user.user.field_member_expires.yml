@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_member_expires
+  module:
+    - datetime
+  enforced:
+    module:
+      - lasig_membership
+id: user.user.field_member_expires
+field_name: field_member_expires
+entity_type: user
+bundle: user
+label: 'Membership expires'
+description: 'Membership is current through the end of this day. Set by member uploads; only member managers can change it.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

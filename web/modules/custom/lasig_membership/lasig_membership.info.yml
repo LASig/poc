@@ -1,0 +1,9 @@
+name: 'LA SIGGRAPH membership'
+type: module
+description: 'Member accounts with first and last name and a membership expiration date, bulk upload from a spreadsheet, and a members list.'
+package: 'LA ACM SIGGRAPH'
+core_version_requirement: ^11.2
+configure: lasig_membership.settings
+dependencies:
+  - drupal:user
+  - drupal:datetime
