@@ -88,6 +88,82 @@ final class SettingsForm extends ConfigFormBase {
       '#description' => $this->t('Untick to keep every new item unpublished for review.'),
       '#config_target' => 'lasig_calendar.settings:auto_publish',
     ];
+    $form['mailbox'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Announcements mailbox'),
+      '#open' => TRUE,
+      '#description' => $this->t('Every hour (with cron), new emails in this mailbox are screened. Good announcements are posted, spam and non-events are ignored, and uncertain ones are held on the <a href=":review">Held for approval</a> page. Emails are only marked read; nothing is moved or deleted. Test with <code>drush lasig-calendar:mailbox</code>.', [':review' => '/admin/content/calendar-review']),
+    ];
+    $form['mailbox']['mailbox_enabled'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Read the mailbox'),
+      '#config_target' => 'lasig_calendar.settings:mailbox_enabled',
+    ];
+    $form['mailbox']['imap_user'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Mailbox (user name)'),
+      '#config_target' => 'lasig_calendar.settings:imap_user',
+    ];
+    $form['mailbox']['imap_password_key'] = [
+      '#type' => 'key_select',
+      '#title' => $this->t('Key holding the mailbox password'),
+      '#empty_option' => $this->t('- None -'),
+      '#config_target' => 'lasig_calendar.settings:imap_password_key',
+    ];
+    $form['mailbox']['imap_host'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('IMAP server'),
+      '#description' => $this->t('From the mail provider, for example mail.la-siggraph.org or imap.gmail.com.'),
+      '#config_target' => 'lasig_calendar.settings:imap_host',
+    ];
+    $form['mailbox']['imap_port'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Port'),
+      '#config_target' => 'lasig_calendar.settings:imap_port',
+    ];
+    $form['mailbox']['imap_encryption'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Encryption'),
+      '#options' => ['ssl' => $this->t('SSL/TLS (usually port 993)'), 'starttls' => $this->t('STARTTLS (usually port 143)')],
+      '#config_target' => 'lasig_calendar.settings:imap_encryption',
+    ];
+    $form['mailbox']['imap_folder'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Folder'),
+      '#config_target' => 'lasig_calendar.settings:imap_folder',
+    ];
+    $form['mailbox']['mailbox_minutes'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Minutes between reads'),
+      '#min' => 5,
+      '#config_target' => 'lasig_calendar.settings:mailbox_minutes',
+    ];
+    $form['mailbox']['mailbox_publish'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Publish complete items from good emails automatically'),
+      '#description' => $this->t('Untick to hold every mailbox item unpublished for review.'),
+      '#config_target' => 'lasig_calendar.settings:mailbox_publish',
+    ];
+
+    $form['watch'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Watched sites'),
+      '#open' => TRUE,
+      '#description' => $this->t('Visited once a week (with cron) for upcoming events: new events are added, and events whose pages changed are updated. Pages on the pre-approved sites above are published when complete; others are checked and held for review. Test with <code>drush lasig-calendar:watch</code>.'),
+    ];
+    $form['watch']['watch_urls'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Addresses to visit'),
+      '#description' => $this->t('One per line: a chapter\'s events page or home page works best, for example https://sandiego.siggraph.org/events.'),
+      '#rows' => 6,
+      '#config_target' => 'lasig_calendar.settings:watch_urls',
+    ];
+    $form['watch']['watch_days'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Days between visits'),
+      '#min' => 1,
+      '#config_target' => 'lasig_calendar.settings:watch_days',
+    ];
     return parent::buildForm($form, $form_state);
   }
 

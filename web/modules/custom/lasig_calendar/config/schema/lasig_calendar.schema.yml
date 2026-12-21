@@ -32,3 +32,42 @@ lasig_calendar.settings:
     trusted_hosts:
       type: text
       label: 'Pre-approved sites, one per line'
+    mailbox_enabled:
+      type: boolean
+      label: 'Read the announcements mailbox'
+    imap_host:
+      type: string
+      label: 'IMAP server'
+    imap_port:
+      type: integer
+      label: 'IMAP port'
+    imap_encryption:
+      type: string
+      label: 'IMAP encryption: ssl or starttls'
+    imap_user:
+      type: string
+      label: 'Mailbox user'
+    imap_password_key:
+      type: string
+      label: 'Key holding the mailbox password'
+    imap_folder:
+      type: string
+      label: 'Mailbox folder'
+    mailbox_minutes:
+      type: integer
+      label: 'Minutes between mailbox reads'
+    mailbox_batch:
+      type: integer
+      label: 'Most emails per read'
+    mailbox_first_days:
+      type: integer
+      label: 'Days back to read the first time'
+    mailbox_publish:
+      type: boolean
+      label: 'Publish complete items from good mailbox emails'
+    watch_urls:
+      type: text
+      label: 'Watched sites, one address per line'
+    watch_days:
+      type: integer
+      label: 'Days between visits to watched sites'

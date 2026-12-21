@@ -12,3 +12,4 @@ dependencies:
   - drupal:path
   - ai:ai
   - lasig_event:lasig_event
+  - key:key

@@ -71,3 +71,19 @@ function lasig_calendar_update_11002(): string {
   }
   return (string) t('Added pre-approved sites and milestone keys.');
 }
+
+/**
+ * The announcements mailbox and weekly visits to watched sites.
+ */
+function lasig_calendar_update_11003(): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('lasig_calendar');
+  $defaults = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . "/$module_path/config/install/lasig_calendar.settings.yml");
+  $config = \Drupal::configFactory()->getEditable('lasig_calendar.settings');
+  foreach (['mailbox_enabled', 'imap_host', 'imap_port', 'imap_encryption', 'imap_user', 'imap_password_key', 'imap_folder', 'mailbox_minutes', 'mailbox_batch', 'mailbox_first_days', 'mailbox_publish', 'watch_urls', 'watch_days'] as $key) {
+    if ($config->get($key) === NULL) {
+      $config->set($key, $defaults[$key]);
+    }
+  }
+  $config->save();
+  return (string) t('Added the announcements mailbox and watched sites settings.');
+}
