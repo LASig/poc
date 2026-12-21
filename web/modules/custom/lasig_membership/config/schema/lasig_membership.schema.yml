@@ -8,3 +8,6 @@ lasig_membership.settings:
     remove_role_on_expiry:
       type: boolean
       label: 'Remove the Member role when a membership expires'
+    max_code_days:
+      type: integer
+      label: 'Longest period a discount code can be used, in days'

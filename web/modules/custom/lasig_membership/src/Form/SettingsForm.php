@@ -44,6 +44,13 @@ final class SettingsForm extends ConfigFormBase {
       '#description' => $this->t('Checked once a day by cron. The account and its dates are kept; renewing gives the role back.'),
       '#config_target' => 'lasig_membership.settings:remove_role_on_expiry',
     ];
+    $form['max_code_days'] = [
+      '#type' => 'number',
+      '#min' => 1,
+      '#max' => 366,
+      '#title' => $this->t('Longest period a discount code can work (days)'),
+      '#config_target' => 'lasig_membership.settings:max_code_days',
+    ];
     return parent::buildForm($form, $form_state);
   }
 

@@ -3,3 +3,9 @@ lasig_membership.import:
   route_name: lasig_membership.import
   appears_on:
     - lasig_membership.list
+
+lasig_membership.codes_add:
+  title: 'Make discount codes'
+  route_name: lasig_membership.codes_add
+  appears_on:
+    - lasig_membership.codes
