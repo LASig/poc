@@ -1,2 +1,3 @@
 default_months: 12
 remove_role_on_expiry: true
+max_code_days: 31

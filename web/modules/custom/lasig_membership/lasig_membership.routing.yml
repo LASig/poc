@@ -21,3 +21,44 @@ lasig_membership.settings:
     _title: 'Membership'
   requirements:
     _permission: 'administer users'
+
+lasig_membership.codes:
+  path: '/admin/people/members/codes'
+  defaults:
+    _controller: '\Drupal\lasig_membership\Controller\CodesController::list'
+    _title: 'Discount codes'
+  requirements:
+    _permission: 'manage membership codes'
+
+lasig_membership.codes_add:
+  path: '/admin/people/members/codes/add'
+  defaults:
+    _form: '\Drupal\lasig_membership\Form\CodeBatchForm'
+    _title: 'Make discount codes'
+  requirements:
+    _permission: 'manage membership codes'
+
+lasig_membership.codes_batch:
+  path: '/admin/people/members/codes/{batch}'
+  defaults:
+    _form: '\Drupal\lasig_membership\Form\CodeBatchViewForm'
+    _title: 'Discount codes'
+  requirements:
+    _permission: 'manage membership codes'
+    batch: '\d+'
+
+lasig_membership.codes_csv:
+  path: '/admin/people/members/codes/{batch}/csv'
+  defaults:
+    _controller: '\Drupal\lasig_membership\Controller\CodesController::csv'
+  requirements:
+    _permission: 'manage membership codes'
+    batch: '\d+'
+
+lasig_membership.redeem:
+  path: '/membership/redeem'
+  defaults:
+    _form: '\Drupal\lasig_membership\Form\RedeemForm'
+    _title: 'Use a membership code'
+  requirements:
+    _permission: 'redeem membership codes'
