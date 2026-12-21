@@ -137,7 +137,7 @@
 
 <ul>
   <li><strong>Mailbox:</strong> website.announcements@la-siggraph.org receives every message awaiting approval for the announcements list. The site reads new mail hourly over IMAP and screens each email: good ones are posted (complete items published), spam and non-events are ignored, and uncertain ones are held on a "Held for approval" page with Approve and Ignore. Pasted emails are still held for review.</li>
-  <li><strong>Moderation notices</strong> usually attach the held post; the site reads the attached post. Emails are only marked read: nothing is moved, deleted or replied to.</li>
+  <li><strong>Moderation notices</strong> usually attach the held post; the site reads the attached post. Emails are only marked read: nothing is moved, deleted or replied to. Approving posts on the announcements list is done separately, by people, and is unaffected by the calendar.</li>
   <li><strong>No PHP IMAP extension:</strong> PHP 8.4 dropped it, so the module has its own small IMAP client and MIME parser.</li>
   <li><strong>Watched sites:</strong> a list of addresses (chapter events or home pages) visited weekly. New events are added; known event pages are re-read and processed again only if their text changed, updating the existing items.</li>
   <li><strong>Cron is required</strong> for both jobs.</li>
