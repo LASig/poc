@@ -155,6 +155,8 @@
   <li><strong>Emails:</strong> off by default. When on, new members get core's welcome email with a link to set a password.</li>
   <li><strong>Expiry:</strong> cron removes the Member role the day after a membership ends; the account and date stay, and a renewal restores the role.</li>
   <li><strong>Privacy:</strong> only member managers and user administrators see or change expiration dates; members see their own.</li>
+  <li><strong>Discount codes</strong> (<a href="https://github.com/LASig/poc/pull/7">#7</a>): for membership fees only, since events are free to members. Made ahead of time, each batch with a first and last day at most 31 days apart (a setting). Single-use codes are made for a list of people (each code works only with its owner's email) or as a number to hand out; a shared promotion code works once per email, optionally up to a total. A code gives a free membership, a percentage off or an amount off.</li>
+  <li><strong>Using codes:</strong> free-membership codes work now on a redeem page that creates or renews the membership. Percentage and amount codes wait for online sign-up with payment, which is not built. Failed tries are limited to 10 an hour per address.</li>
 </ul>
 
 <h2>Requirements collected, not yet built</h2>
