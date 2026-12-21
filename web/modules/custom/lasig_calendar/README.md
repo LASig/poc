@@ -96,3 +96,49 @@ Built once in the Views UI (Structure → Views → Add view):
 - Format settings: choose both date fields as the calendar's date fields.
 - Pager: **Navigation by month**. Advanced → Use AJAX: Yes.
 - Save, then `vendor/bin/drush config:export -y` and commit.
+
+## Announcements mailbox
+
+Emails sent to the chapter announcements list that need approval arrive at
+**website.announcements@la-siggraph.org**. Every hour (cron), the site reads
+new emails there and screens each one:
+
+| Verdict | What happens |
+|---|---|
+| Good | The event and its deadlines are added; complete items are published. |
+| Spam or not an event | Ignored, and never processed again. |
+| Uncertain | Held on **Content » Calendar: held for approval** (`/admin/content/calendar-review`), with *Approve* and *Ignore* buttons. |
+
+- List moderation notices (Mailman, Google Groups) usually wrap the real post
+  as an attached message; the site reads the attached post.
+- Emails are only marked read. Nothing is moved, deleted or replied to.
+- An email seen before (same Message-ID, or the same text already pasted) is
+  skipped. The first read goes back 14 days.
+- Emails that leave details out but link to the event's site have that page
+  read too, as with pasted emails.
+
+Setup:
+
+```bash
+mkdir -p ~/etc && chmod 700 ~/etc
+nano ~/etc/announcements.imap.key    # the mailbox password
+chmod 600 ~/etc/announcements.imap.key
+```
+
+Add a Key (type Authentication, provider File, *Strip trailing line breaks*
+ticked) pointing at `/home/lasadmin/etc/announcements.imap.key`. Then in
+**Configuration » Content » Calendar email processing**, under *Announcements
+mailbox*, enter the IMAP server, choose the key, tick *Read the mailbox* and
+save. Test with `drush lasig-calendar:mailbox`.
+
+## Watched sites
+
+Under *Watched sites* in the same settings, list the addresses to visit once
+a week: a chapter's events page or home page. Each visit follows links from
+listing pages to the events' own pages, adds new events, and updates events
+whose pages changed (pages that haven't changed cost no AI requests). Pages
+on the pre-approved sites are published when complete; others are screened
+and held for review. Test with `drush lasig-calendar:watch`.
+
+Both jobs run from cron, so cron must run on the server (Reports » Status
+report shows the last run).

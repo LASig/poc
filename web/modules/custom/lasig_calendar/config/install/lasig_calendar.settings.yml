@@ -30,3 +30,16 @@ max_events: 5
 trusted_hosts: |-
   siggraph.org
   lasiggraph.org
+mailbox_enabled: false
+imap_host: ''
+imap_port: 993
+imap_encryption: ssl
+imap_user: website.announcements@la-siggraph.org
+imap_password_key: ''
+imap_folder: INBOX
+mailbox_minutes: 60
+mailbox_batch: 20
+mailbox_first_days: 14
+mailbox_publish: true
+watch_urls: ''
+watch_days: 7

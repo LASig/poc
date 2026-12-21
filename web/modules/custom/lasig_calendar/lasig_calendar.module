@@ -27,3 +27,13 @@ function lasig_calendar_node_view_alter(array &$build, NodeInterface $node, Enti
     '#markup' => t('@date (all day)', ['@date' => $date->format('l, F j, Y')]),
   ];
 }
+
+/**
+ * Implements hook_cron().
+ *
+ * Reads the announcements mailbox (hourly) and visits the watched sites
+ * (weekly), each only when due.
+ */
+function lasig_calendar_cron(): void {
+  \Drupal::service('lasig_calendar.scheduler')->cron();
+}
