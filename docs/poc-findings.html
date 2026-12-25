@@ -13,7 +13,7 @@
   <tbody>
     <tr><td>Event builder: editors enter a few facts; the site writes the flyer text, the description and the agenda</td><td><code>lasig_event</code></td><td>Tested and tuned; merged (<a href="https://github.com/LASig/poc/pull/1">#1</a>, <a href="https://github.com/LASig/poc/pull/2">#2</a>)</td></tr>
     <tr><td>Community calendar: announcement emails and web pages are checked, extracted and added as events and deadlines</td><td><code>lasig_calendar</code></td><td>Built and installed; testing with real announcements (<a href="https://github.com/LASig/poc/pull/3">#3</a>)</td></tr>
-    <tr><td>Registration pages: buttons make the event's Zoom webinar and Eventbrite draft with the chapter accounts, and keep them up to date</td><td><code>lasig_registration</code></td><td>Built, not yet installed; needs the chapter account keys (<a href="https://github.com/LASig/poc/pull/5">#5</a>)</td></tr>
+    <tr><td>Registration pages: buttons make the event's Zoom webinar and Eventbrite draft with the chapter accounts, and keep them up to date</td><td><code>lasig_registration</code></td><td>Built, installed, and working with the chapter's Zoom and Eventbrite accounts (<a href="https://github.com/LASig/poc/pull/5">#5</a>)</td></tr>
     <tr><td>Membership: member accounts from a bulk upload, with expiration dates and a members list</td><td><code>lasig_membership</code></td><td>Built, not yet installed (<a href="https://github.com/LASig/poc/pull/6">#6</a>)</td></tr>
   </tbody>
 </table>
@@ -147,6 +147,13 @@
 <h2>Registration pages: decisions</h2>
 
 <ul>
+  <li><strong>Account setup, as done on the test site (25 Dec 2026):</strong>
+    <ul>
+      <li><strong>Zoom:</strong> a Server-to-Server OAuth app, "LASig Registration", made in the App Marketplace (open <code>marketplace.zoom.us/develop/create</code>; the "new experience" view hides the Develop menu). Its scopes are <code>webinar:write:webinar:admin</code>, <code>webinar:update:webinar:admin</code>, <code>webinar:read:webinar:admin</code> and <code>user:read:user:admin</code>. Webinars are hosted by video.zoom@la-siggraph.org (licensed).</li>
+      <li><strong>Eventbrite:</strong> an API key under Account Settings » Developer Links » API Keys. Only its private token is used; the organization ID comes from <code>drush lasig-registration:check</code>.</li>
+      <li><strong>Secrets:</strong> the Zoom client secret and the Eventbrite token are in <code>~/keys</code>, read through Keys. The full build reuses the same app and token.</li>
+    </ul>
+  </li>
   <li><strong>Accounts:</strong> the chapter's own Zoom and Eventbrite accounts, set up by their administrator. Zoom uses a Server-to-Server OAuth app (account ID and client ID in settings, client secret in a Key). Eventbrite uses the account's private token (in a Key) and the organization ID.</li>
   <li><strong>Inputs:</strong> nothing new to write. The pages use the title, start, agenda, flyer text and description, plus three new fields: Format (online, in person, hybrid), Venue (three lines: name, street, "City, ST 90000") and Ticket limit (default 100).</li>
   <li><strong>Zoom:</strong> a webinar by default (a meeting with registration is a setting). Registration is approved automatically and opens at once. Length runs to the agenda's last time.</li>
