@@ -217,7 +217,7 @@ vendor/bin/drush pm:install lasig_event lasig_calendar calendar_view -y</code></
 
 <ul>
   <li><input type="checkbox" disabled> Site time zone America/Los_Angeles; Executive Council accounts set to Los Angeles.</li>
-  <li><input type="checkbox" disabled> AI provider account chosen, with its owner and billing decided. Key file outside every document root, permissions 600. On the key's settings, tick <em>Strip trailing line breaks</em>; it's still off on the test site, and the test site's key file is at <code>~/public/etc/</code>, which should be checked or moved.</li>
+  <li><input type="checkbox" disabled> AI provider account chosen, with its owner and billing decided. Key file outside every document root, permissions 600, in a folder of its own such as <code>~/keys</code> (700). Never in <code>~/etc</code>: on cPanel that folder holds the account's email settings, and changing its permissions breaks mail. On the key's settings, tick <em>Strip trailing line breaks</em>; it's still off on the test site, and the test site's key file is at <code>~/public/etc/</code>, which should be checked or moved.</li>
   <li><input type="checkbox" disabled> Default Chat provider and model set; consider a stronger model than Flash-Lite. Optionally separate screening and extraction models for the calendar.</li>
   <li><input type="checkbox" disabled> Permissions: an Executive Council role with "Add to the calendar from announcement emails" and create/edit Event and Presenter. Administrators only for the two settings pages.</li>
   <li><input type="checkbox" disabled> Executive Council-only visibility for unpublished items and future Executive Council pages, replacing whatever Nodeaccess or Group provides on the live site.</li>
