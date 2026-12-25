@@ -120,13 +120,13 @@ new emails there and screens each one:
 Setup:
 
 ```bash
-mkdir -p ~/etc && chmod 700 ~/etc
-nano ~/etc/announcements.imap.key    # the mailbox password
-chmod 600 ~/etc/announcements.imap.key
+mkdir -p ~/keys && chmod 700 ~/keys
+nano ~/keys/announcements.imap.key    # the mailbox password
+chmod 600 ~/keys/announcements.imap.key
 ```
 
 Add a Key (type Authentication, provider File, *Strip trailing line breaks*
-ticked) pointing at `/home/lasadmin/etc/announcements.imap.key`. Then in
+ticked) pointing at `/home/lasadmin/keys/announcements.imap.key`. Then in
 **Configuration » Content » Calendar email processing**, under *Announcements
 mailbox*, enter the IMAP server, choose the key, tick *Read the mailbox* and
 save. Test with `drush lasig-calendar:mailbox`.

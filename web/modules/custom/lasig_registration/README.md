@@ -40,7 +40,9 @@ has: title, start, agenda, flyer text, description, and three new fields:
 ## Setting up the accounts
 
 Secrets never go in settings, the database or Git. Each goes in a file
-in `~/etc`, in the home folder and outside every web root, read through a Key.
+in `~/keys`, in the home folder and outside every web root, read through a Key.
+Don't use `~/etc`: on cPanel it holds the account's email settings, and
+changing its permissions breaks mail.
 
 ### Zoom (account administrator)
 
@@ -65,15 +67,15 @@ in `~/etc`, in the home folder and outside every web root, read through a Key.
 ### On the server
 
 ```bash
-mkdir -p ~/etc && chmod 700 ~/etc
-nano ~/etc/zoom.secret.key        # paste the Zoom client secret, save
-nano ~/etc/eventbrite.token.key   # paste the Eventbrite private token, save
-chmod 600 ~/etc/*.key
+mkdir -p ~/keys && chmod 700 ~/keys
+nano ~/keys/zoom.secret.key        # paste the Zoom client secret, save
+nano ~/keys/eventbrite.token.key   # paste the Eventbrite private token, save
+chmod 600 ~/keys/*.key
 ```
 
 Then at **Configuration » System » Keys** add two keys (type
 Authentication, provider File, *Strip trailing line breaks* ticked) pointing
-at `/home/lasadmin/etc/zoom.secret.key` and `/home/lasadmin/etc/eventbrite.token.key`, and at
+at `/home/lasadmin/keys/zoom.secret.key` and `/home/lasadmin/keys/eventbrite.token.key`, and at
 **Configuration » Web services » Zoom and Eventbrite registration** enter the
 Zoom account ID and client ID, choose the two keys, and save. Then:
 
