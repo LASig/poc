@@ -87,3 +87,17 @@ function lasig_calendar_update_11003(): string {
   $config->save();
   return (string) t('Added the announcements mailbox and watched sites settings.');
 }
+
+/**
+ * Gives the settings a language code, so they can be saved from the form.
+ *
+ * The settings hold translatable text, and Drupal refuses to save such
+ * configuration without one.
+ */
+function lasig_calendar_update_11004(): string {
+  $config = \Drupal::configFactory()->getEditable('lasig_calendar.settings');
+  if (!$config->isNew() && !$config->get('langcode')) {
+    $config->set('langcode', \Drupal::languageManager()->getDefaultLanguage()->getId())->save(TRUE);
+  }
+  return 'Added a language code to the settings.';
+}

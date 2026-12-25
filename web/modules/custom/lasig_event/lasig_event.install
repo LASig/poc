@@ -147,3 +147,17 @@ function lasig_event_update_11005(): string {
   $config->set('style_flyer', $updated)->save();
   return (string) t('Flyer text length set to 50 to 80 words.');
 }
+
+/**
+ * Gives the settings a language code, so they can be saved from the form.
+ *
+ * The settings hold translatable text, and Drupal refuses to save such
+ * configuration without one.
+ */
+function lasig_event_update_11006(): string {
+  $config = \Drupal::configFactory()->getEditable('lasig_event.settings');
+  if (!$config->isNew() && !$config->get('langcode')) {
+    $config->set('langcode', \Drupal::languageManager()->getDefaultLanguage()->getId())->save(TRUE);
+  }
+  return 'Added a language code to the settings.';
+}
