@@ -83,19 +83,26 @@ Give a web page address, or paste the email including its Subject line.
 
 ## Month view
 
-Built once in the Views UI (Structure → Views → Add view):
+Built once in the Views UI (Structure → Views → Add view), as on the test
+site (view `calendar`, page at `/calendar`):
 
-- Show **Content** of type **All**; create a **page** at `/calendar` and
-  choose Calendar View's **month** calendar as the display format; show all
-  items (no limit).
+- Show **Content** of type **All**, unsorted; create a **page** at
+  `/calendar` with display format **Calendar by month**, output as
+  **fields**, items to display **0** (all), no pager.
 - Filter criteria: Published = Yes; Content type is one of **Event**,
   **Community event**.
-- Fields: Title (linked to content), **Event: Date and start time**
-  (`field_event_start`) and **Community event: Date and time**
-  (`field_ce_start`). Leave both date fields visible or hidden as you prefer.
-- Format settings: choose both date fields as the calendar's date fields.
-- Pager: **Navigation by month**. Advanced → Use AJAX: Yes.
+- Fields: Title (linked to content), **Date and start time**
+  (`field_event_start`) and **Date and time** (`field_ce_start`), both
+  without labels.
+- Format settings: tick both date fields; start week on **Sunday**;
+  Default date **now**, so the calendar opens on the current month.
+- Pager: **Calendar navigation by month**, with the reset button on.
+  Advanced → Use AJAX: Yes.
 - Save, then `vendor/bin/drush config:export -y` and commit.
+
+**Known problem:** Calendar View 2.1 places items by their UTC date, so
+anything after 4 pm Pacific (5 pm in summer) appears on the next day. The
+times shown are correct. A fix is pending (see the findings).
 
 ## Announcements mailbox
 
