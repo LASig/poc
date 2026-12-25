@@ -143,6 +143,7 @@
   <li><strong>Watched sites:</strong> a list of addresses (chapter events or home pages) visited weekly. New events are added; known event pages are re-read and processed again only if their text changed, updating the existing items.</li>
   <li><strong>Mailbox sign-in, as set up on the test site (25 Dec 2026):</strong> the user name is the full address, website.announcements@la-siggraph.org; the password is that email account's own password, in <code>~/keys/announcements.imap.key</code>, read through a Key with <em>Strip trailing line breaks</em> ticked. To tell a wrong password from a site problem, test with <code>curl -v --url "imaps://SERVER/INBOX" --user ADDRESS</code>, which asks for the password.</li>
   <li><strong>Cron is required</strong> for both jobs.</li>
+  <li><strong>Month view built</strong> (view <code>calendar</code>, page <code>/calendar</code>; settings in the calendar README). <strong>Open problem:</strong> Calendar View 2.1 puts each item on its UTC date, so items after 4 pm Pacific (5 pm in summer) show a day late; on the test site, a Wednesday 5 pm talk appears on Thursday. The full build needs this fixed, by a patch to Calendar View or by switching calendar modules, before the calendar goes public.</li>
 </ul>
 
 <h2>Registration pages: decisions</h2>
