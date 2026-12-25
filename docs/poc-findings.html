@@ -141,6 +141,7 @@
   <li><strong>Moderation notices</strong> usually attach the held post; the site reads the attached post. Emails are only marked read: nothing is moved, deleted or replied to. Approving posts on the announcements list is done separately, by people, and is unaffected by the calendar.</li>
   <li><strong>No PHP IMAP extension:</strong> PHP 8.4 dropped it, so the module has its own small IMAP client and MIME parser.</li>
   <li><strong>Watched sites:</strong> a list of addresses (chapter events or home pages) visited weekly. New events are added; known event pages are re-read and processed again only if their text changed, updating the existing items.</li>
+  <li><strong>Mailbox sign-in, as set up on the test site (25 Dec 2026):</strong> the user name is the full address, website.announcements@la-siggraph.org; the password is that email account's own password, in <code>~/keys/announcements.imap.key</code>, read through a Key with <em>Strip trailing line breaks</em> ticked. To tell a wrong password from a site problem, test with <code>curl -v --url "imaps://SERVER/INBOX" --user ADDRESS</code>, which asks for the password.</li>
   <li><strong>Cron is required</strong> for both jobs.</li>
 </ul>
 
