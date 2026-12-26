@@ -45,7 +45,8 @@
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "php-http/discovery": true,
             "php-tuf/composer-integration": true,
-            "symfony/runtime": true
+            "symfony/runtime": true,
+            "cweagans/composer-patches": true
         },
         "sort-packages": true
     },
@@ -107,6 +108,12 @@
                 "  * Remove the plugin that prints this message:",
                 "      composer remove drupal/core-project-message"
             ]
+        },
+        "composer-exit-on-patch-failure": true,
+        "patches": {
+            "drupal/calendar_view": {
+                "Place date-and-time values on their local day (Calendar View 2.1.10 reads UTC storage as local time)": "patches/calendar_view-utc-datetime.patch"
+            }
         }
     }
 }

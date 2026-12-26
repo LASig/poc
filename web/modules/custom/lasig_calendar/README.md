@@ -100,9 +100,11 @@ site (view `calendar`, page at `/calendar`):
   Advanced → Use AJAX: Yes.
 - Save, then `vendor/bin/drush config:export -y` and commit.
 
-**Known problem:** Calendar View 2.1 places items by their UTC date, so
-anything after 4 pm Pacific (5 pm in summer) appears on the next day. The
-times shown are correct. A fix is pending (see the findings).
+**Calendar View patch:** version 2.1.10 reads stored date-and-time values
+(kept in UTC) as local time, so anything after 4 pm Pacific (5 pm in summer)
+appeared on the next day. `patches/calendar_view-utc-datetime.patch` fixes
+this, applied by `cweagans/composer-patches` on every `composer install`.
+Check that the patch still applies when updating Calendar View.
 
 ## Announcements mailbox
 
