@@ -1,0 +1,8 @@
+create registration pages:
+  title: 'Create and update Zoom and Eventbrite registration pages'
+  description: 'Use the Registration tab on events. Pages are made with the chapter accounts.'
+
+administer lasig registration:
+  title: 'Administer Zoom and Eventbrite registration'
+  description: 'Choose the chapter accounts, keys and defaults.'
+  restrict access: true

@@ -1,0 +1,11 @@
+name: 'LA SIGGRAPH registration pages'
+type: module
+description: 'Creates and updates the Zoom and Eventbrite registration pages for an event from its flyer, description, date, time and location, using the chapter accounts.'
+package: 'LA ACM SIGGRAPH'
+core_version_requirement: ^11.2
+configure: lasig_registration.settings
+dependencies:
+  - drupal:node
+  - drupal:options
+  - lasig_event:lasig_event
+  - key:key

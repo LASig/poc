@@ -1,0 +1,23 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_reg_venue
+    - node.type.event
+  enforced:
+    module:
+      - lasig_registration
+id: node.event.field_reg_venue
+field_name: field_reg_venue
+entity_type: node
+bundle: event
+label: 'Venue'
+description: 'For in-person and hybrid events. Venue name on the first line, the street on the next line, and "City, ST 90000" on the last line.'
+required: false
+translatable: false
+default_value:
+  {  }
+default_value_callback: ''
+settings:
+  {  }
+field_type: string_long

@@ -1,0 +1,77 @@
+<?php
+
+/**
+ * @file
+ * Zoom and Eventbrite registration pages for LA SIGGRAPH events.
+ *
+ * An event's Registration tab creates a Zoom webinar (or meeting) with
+ * registration, and an Eventbrite draft event with free tickets, from the
+ * event's flyer text, description, start, agenda and location. What was
+ * created is remembered outside the node, so nothing here saves the node.
+ * When a linked event is saved with changes, its pages are updated too.
+ * See README.md.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node entities.
+ */
+function lasig_registration_node_update(NodeInterface $node): void {
+  if ($node->bundle() === 'event') {
+    \Drupal::service('lasig_registration.manager')->updateOnSave($node);
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for node entities.
+ */
+function lasig_registration_node_delete(NodeInterface $node): void {
+  if ($node->bundle() === 'event') {
+    // The Zoom and Eventbrite pages stay; only the site's record of them goes.
+    \Drupal::service('lasig_registration.manager')->forget($node, NULL);
+  }
+}
+
+/**
+ * Implements hook_entity_extra_field_info().
+ */
+function lasig_registration_entity_extra_field_info(): array {
+  $extra['node']['event']['display']['lasig_registration_links'] = [
+    'label' => t('Registration links'),
+    'description' => t('Links to the Zoom registration and the Eventbrite tickets, once they exist.'),
+    'weight' => 5,
+    'visible' => TRUE,
+  ];
+  return $extra;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node entities.
+ */
+function lasig_registration_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'event' || !$display->getComponent('lasig_registration_links')) {
+    return;
+  }
+  $links = \Drupal::service('lasig_registration.manager')->publicLinks($node);
+  $items = [];
+  foreach ($links as $link) {
+    $items[] = [
+      '#type' => 'link',
+      '#title' => $link['title'],
+      '#url' => Url::fromUri($link['url']),
+      '#attributes' => ['class' => ['lasig-registration-link']],
+    ];
+  }
+  $build['lasig_registration_links'] = [
+    '#theme' => 'item_list',
+    '#items' => $items,
+    '#title' => $items ? t('Register') : NULL,
+    '#access' => (bool) $items,
+    '#cache' => ['tags' => $node->getCacheTags()],
+  ];
+}

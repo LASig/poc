@@ -1,0 +1,22 @@
+lasig_registration.node:
+  path: '/node/{node}/registration'
+  defaults:
+    _form: '\Drupal\lasig_registration\Form\RegistrationForm'
+    _title: 'Registration pages'
+  requirements:
+    _permission: 'create registration pages'
+    _entity_access: 'node.update'
+    _custom_access: '\Drupal\lasig_registration\Form\RegistrationForm::access'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+lasig_registration.settings:
+  path: '/admin/config/services/lasig-registration'
+  defaults:
+    _form: '\Drupal\lasig_registration\Form\SettingsForm'
+    _title: 'Zoom and Eventbrite registration'
+  requirements:
+    _permission: 'administer lasig registration'

@@ -1,0 +1,20 @@
+services:
+  logger.channel.lasig_registration:
+    parent: logger.channel_base
+    arguments: ['lasig_registration']
+
+  lasig_registration.builder:
+    class: Drupal\lasig_registration\PayloadBuilder
+    arguments: ['@config.factory', '@lasig_event.agenda']
+
+  lasig_registration.zoom:
+    class: Drupal\lasig_registration\ZoomClient
+    arguments: ['@http_client', '@config.factory', '@key.repository', '@cache.default']
+
+  lasig_registration.eventbrite:
+    class: Drupal\lasig_registration\EventbriteClient
+    arguments: ['@http_client', '@config.factory', '@key.repository']
+
+  lasig_registration.manager:
+    class: Drupal\lasig_registration\RegistrationManager
+    arguments: ['@lasig_registration.builder', '@lasig_registration.zoom', '@lasig_registration.eventbrite', '@keyvalue', '@config.factory', '@datetime.time', '@messenger', '@logger.channel.lasig_registration']

@@ -1,0 +1,38 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for the registration pages module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
+
+/**
+ * Implements hook_install().
+ *
+ * Puts the format, venue and ticket-limit fields on the event form, after the
+ * fields editors already fill in.
+ */
+function lasig_registration_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  $display = EntityFormDisplay::load('node.event.default');
+  if (!$display) {
+    return;
+  }
+  $display
+    ->setComponent('field_reg_format', ['type' => 'options_buttons', 'weight' => 30])
+    ->setComponent('field_reg_venue', ['type' => 'string_textarea', 'weight' => 31, 'settings' => ['rows' => 4, 'placeholder' => '']])
+    ->setComponent('field_reg_capacity', ['type' => 'number', 'weight' => 32, 'settings' => ['placeholder' => '']])
+    ->save();
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function lasig_registration_uninstall(bool $is_syncing): void {
+  \Drupal::keyValue('lasig_registration')->deleteAll();
+}

@@ -1,0 +1,14 @@
+zoom_enabled: true
+zoom_kind: webinar
+zoom_account_id: ''
+zoom_client_id: ''
+zoom_secret_key: ''
+zoom_user: me
+eventbrite_enabled: true
+eventbrite_token_key: ''
+eventbrite_organization_id: ''
+eventbrite_listed: true
+eventbrite_ticket_name: 'General admission'
+eventbrite_currency: USD
+default_capacity: 100
+update_on_save: true
