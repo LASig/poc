@@ -1,0 +1,12 @@
+lasig_membership.list:
+  title: 'Members'
+  description: 'Chapter members and when their membership expires.'
+  parent: entity.user.collection
+  route_name: lasig_membership.list
+  weight: 5
+
+lasig_membership.settings:
+  title: 'Membership'
+  description: 'Default membership length and what happens when it expires.'
+  parent: user.admin_index
+  route_name: lasig_membership.settings

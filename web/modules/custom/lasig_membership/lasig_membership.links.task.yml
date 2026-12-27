@@ -1,0 +1,5 @@
+lasig_membership.list:
+  title: 'Members'
+  route_name: lasig_membership.list
+  base_route: entity.user.collection
+  weight: 5

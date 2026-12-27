@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - datetime
+    - user
+  enforced:
+    module:
+      - lasig_membership
+id: user.field_member_expires
+field_name: field_member_expires
+entity_type: user
+type: datetime
+settings:
+  datetime_type: date
+module: datetime
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

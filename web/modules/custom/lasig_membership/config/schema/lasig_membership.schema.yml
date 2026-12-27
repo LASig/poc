@@ -1,0 +1,10 @@
+lasig_membership.settings:
+  type: config_object
+  label: 'Membership settings'
+  mapping:
+    default_months:
+      type: integer
+      label: 'Default membership length in months, counted from the end of the current month'
+    remove_role_on_expiry:
+      type: boolean
+      label: 'Remove the Member role when a membership expires'

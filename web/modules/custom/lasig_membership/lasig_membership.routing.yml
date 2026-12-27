@@ -1,0 +1,23 @@
+lasig_membership.import:
+  path: '/admin/people/members/import'
+  defaults:
+    _form: '\Drupal\lasig_membership\Form\ImportForm'
+    _title: 'Upload members'
+  requirements:
+    _permission: 'import members'
+
+lasig_membership.list:
+  path: '/admin/people/members'
+  defaults:
+    _controller: '\Drupal\lasig_membership\Controller\MembersController::list'
+    _title: 'Members'
+  requirements:
+    _permission: 'import members'
+
+lasig_membership.settings:
+  path: '/admin/config/people/lasig-membership'
+  defaults:
+    _form: '\Drupal\lasig_membership\Form\SettingsForm'
+    _title: 'Membership'
+  requirements:
+    _permission: 'administer users'
