@@ -1,0 +1,8 @@
+submit calendar emails:
+  title: 'Add to the calendar from announcement emails'
+  description: 'Paste emails to be screened and added to the community calendar.'
+
+administer lasig calendar:
+  title: 'Administer calendar email processing'
+  description: 'Change the models and instructions used to process announcement emails.'
+  restrict access: true

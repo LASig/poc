@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_ce_all_day
+  - node.type.community_event
+id: node.community_event.field_ce_all_day
+field_name: field_ce_all_day
+entity_type: node
+bundle: community_event
+label: All day
+description: For dates given without a time, such as many deadlines.
+required: false
+translatable: false
+default_value:
+- value: 0
+default_value_callback: ''
+settings:
+  on_label: All day
+  off_label: Has a time
+field_type: boolean

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_intake_url
+  - node.type.calendar_intake
+  module:
+  - link
+id: node.calendar_intake.field_intake_url
+field_name: field_intake_url
+entity_type: node
+bundle: calendar_intake
+label: Web page
+description: The page the announcement was read from, when a web address was given.
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 16
+field_type: link

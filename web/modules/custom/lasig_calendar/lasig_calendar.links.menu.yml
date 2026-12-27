@@ -1,0 +1,12 @@
+lasig_calendar.intake:
+  title: 'Add to calendar from an email'
+  description: 'Paste an event announcement; it is checked and added to the calendar.'
+  parent: system.admin_content
+  route_name: lasig_calendar.intake
+  weight: 20
+
+lasig_calendar.settings:
+  title: 'Calendar email processing'
+  description: 'Models and instructions used to screen and extract announcement emails.'
+  parent: system.admin_config_content
+  route_name: lasig_calendar.settings

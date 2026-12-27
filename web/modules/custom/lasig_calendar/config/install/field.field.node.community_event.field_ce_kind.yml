@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_ce_kind
+  - node.type.community_event
+  module:
+  - options
+id: node.community_event.field_ce_kind
+field_name: field_ce_kind
+entity_type: node
+bundle: community_event
+label: Kind
+description: ''
+required: true
+translatable: false
+default_value:
+- value: event
+default_value_callback: ''
+settings: {}
+field_type: list_string

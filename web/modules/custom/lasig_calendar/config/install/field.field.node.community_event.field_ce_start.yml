@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_ce_start
+  - node.type.community_event
+  module:
+  - datetime
+id: node.community_event.field_ce_start
+field_name: field_ce_start
+entity_type: node
+bundle: community_event
+label: Date and time
+description: Shown in Pacific time. The original time zone is kept below.
+required: true
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: datetime

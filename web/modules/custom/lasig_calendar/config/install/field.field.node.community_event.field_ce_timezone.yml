@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_ce_timezone
+  - node.type.community_event
+id: node.community_event.field_ce_timezone
+field_name: field_ce_timezone
+entity_type: node
+bundle: community_event
+label: Original time zone
+description: As stated in the announcement, for example "AoE" or "Europe/Paris".
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: string

@@ -1,0 +1,15 @@
+lasig_calendar.intake:
+  path: '/admin/content/calendar-email'
+  defaults:
+    _form: '\Drupal\lasig_calendar\Form\IntakeForm'
+    _title: 'Add to calendar from an email'
+  requirements:
+    _permission: 'submit calendar emails'
+
+lasig_calendar.settings:
+  path: '/admin/config/content/lasig-calendar'
+  defaults:
+    _form: '\Drupal\lasig_calendar\Form\SettingsForm'
+    _title: 'Calendar email processing'
+  requirements:
+    _permission: 'administer lasig calendar'
