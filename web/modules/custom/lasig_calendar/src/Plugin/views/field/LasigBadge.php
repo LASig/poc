@@ -47,8 +47,8 @@ class LasigBadge extends FieldPluginBase {
       '#attached' => ['library' => ['lasig_calendar/calendar']],
       '#cache' => ['tags' => $node->getCacheTags()],
     ];
-    if ($node->hasField('field_picture') && !$node->get('field_picture')->isEmpty()) {
-      $item = $node->get('field_picture')->first();
+    if ($node->hasField('field_postcard') && !$node->get('field_postcard')->isEmpty()) {
+      $item = $node->get('field_postcard')->first();
       $file = $item->entity;
       if ($file) {
         $build['image'] = [

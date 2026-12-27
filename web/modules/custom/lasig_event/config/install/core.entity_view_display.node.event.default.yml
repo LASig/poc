@@ -9,7 +9,7 @@ dependencies:
   - field.field.node.event.field_event_start
   - field.field.node.event.field_flyer_description
   - field.field.node.event.field_generation_info
-  - field.field.node.event.field_picture
+  - field.field.node.event.field_postcard
   - field.field.node.event.field_specialthanks
   - node.type.event
   module:
@@ -22,7 +22,7 @@ targetEntityType: node
 bundle: event
 mode: default
 content:
-  field_picture:
+  field_postcard:
     type: image
     label: hidden
     settings:

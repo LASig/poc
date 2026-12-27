@@ -165,23 +165,25 @@ function lasig_event_update_11006(): string {
 /**
  * Adds the postcard image to events.
  *
- * Reuses the picture field storage that presenters already have.
+ * Uses the live site's field name, field_postcard, so content carries over.
  */
 function lasig_event_update_11007(): string {
-  $path = \Drupal::service('extension.list.module')->getPath('lasig_event') . '/config/install/';
-  if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'event', 'field_picture')) {
-    $values = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/' . $path . 'field.field.node.event.field_picture.yml');
-    \Drupal\field\Entity\FieldConfig::create($values)->save();
+  $path = DRUPAL_ROOT . '/' . \Drupal::service('extension.list.module')->getPath('lasig_event') . '/config/install/';
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_postcard')) {
+    \Drupal\field\Entity\FieldStorageConfig::create(\Symfony\Component\Yaml\Yaml::parseFile($path . 'field.storage.node.field_postcard.yml'))->save();
+  }
+  if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'event', 'field_postcard')) {
+    \Drupal\field\Entity\FieldConfig::create(\Symfony\Component\Yaml\Yaml::parseFile($path . 'field.field.node.event.field_postcard.yml'))->save();
   }
   if ($form = \Drupal\Core\Entity\Entity\EntityFormDisplay::load('node.event.default')) {
-    $form->setComponent('field_picture', [
+    $form->setComponent('field_postcard', [
       'type' => 'image_image',
       'weight' => 1,
       'settings' => ['progress_indicator' => 'throbber', 'preview_image_style' => 'thumbnail'],
     ])->save();
   }
   if ($view = \Drupal\Core\Entity\Entity\EntityViewDisplay::load('node.event.default')) {
-    $view->setComponent('field_picture', [
+    $view->setComponent('field_postcard', [
       'type' => 'image',
       'label' => 'hidden',
       'weight' => -1,
@@ -190,4 +192,3 @@ function lasig_event_update_11007(): string {
   }
   return 'Added the postcard image to events.';
 }
-
