@@ -1,0 +1,28 @@
+uuid: 2407d37f-c3ec-4b1e-9958-e8827a77dc8b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_reg_format
+    - node.type.event
+  module:
+    - options
+  enforced:
+    module:
+      - lasig_registration
+_core:
+  default_config_hash: oXb44O8PtqVmT0hiCEiwZpUGGO5a0jpczHo25i2GYno
+id: node.event.field_reg_format
+field_name: field_reg_format
+entity_type: node
+bundle: event
+label: Format
+description: 'Where the event happens. Online events are marked as online on Eventbrite and need no venue. For in-person and hybrid events, fill in the venue below. On hybrid events the Eventbrite page also links to the Zoom registration.'
+required: false
+translatable: false
+default_value:
+  -
+    value: online
+default_value_callback: ''
+settings: {  }
+field_type: list_string

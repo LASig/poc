@@ -1,0 +1,21 @@
+uuid: fb9c798a-d2bb-4dd0-9719-ca5b56385891
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: l5Pjgk5ygw5AQVdwXPo2Ow88pO1KajnnH8D9z1Iqn_4
+id: node.field_intake_record
+field_name: field_intake_record
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

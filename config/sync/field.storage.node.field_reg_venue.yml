@@ -1,0 +1,24 @@
+uuid: a87f155b-dc88-4d84-94ef-123ee9bed7f6
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+  enforced:
+    module:
+      - lasig_registration
+_core:
+  default_config_hash: _bFRVB_ENc3WNiCfzntbLGGFeOSWVSmj2490VGVuJeU
+id: node.field_reg_venue
+field_name: field_reg_venue
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

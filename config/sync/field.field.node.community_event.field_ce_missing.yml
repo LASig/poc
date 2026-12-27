@@ -1,0 +1,21 @@
+uuid: 0b017a25-2578-4aa0-9a9f-913c7049a016
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ce_missing
+    - node.type.community_event
+_core:
+  default_config_hash: tgXKZyJdrseK_g-C108fE8VThwpBCQQgr6B1x1tsBzo
+id: node.community_event.field_ce_missing
+field_name: field_ce_missing
+entity_type: node
+bundle: community_event
+label: 'Missing information'
+description: 'Required details the email did not give. The item stays unpublished until they are filled in.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

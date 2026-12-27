@@ -1,0 +1,23 @@
+uuid: b2702cbb-40a1-4c50-87da-8b295dc4795b
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: AjxJvXPczjj1hH_jkt7fC8IxLcVOv-OfLyFoutSXrqY
+id: node.field_ce_timezone
+field_name: field_ce_timezone
+entity_type: node
+type: string
+settings:
+  max_length: 255
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

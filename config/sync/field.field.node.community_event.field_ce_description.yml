@@ -1,0 +1,21 @@
+uuid: 275f362f-2411-4c0b-a81d-0c5f5cb1f11a
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ce_description
+    - node.type.community_event
+_core:
+  default_config_hash: gtzJ843938R9JULc58oX2JV8qYXEeLn-26_bIrQUvhg
+id: node.community_event.field_ce_description
+field_name: field_ce_description
+entity_type: node
+bundle: community_event
+label: Description
+description: 'One to three sentences.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

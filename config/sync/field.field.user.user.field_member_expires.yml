@@ -1,0 +1,26 @@
+uuid: 429df58a-119e-4459-a21c-796e04e92618
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_member_expires
+  module:
+    - datetime
+    - user
+  enforced:
+    module:
+      - lasig_membership
+_core:
+  default_config_hash: 0eawMGdxjCm0lhwhh1pdfxAIwosaO6lxYTfUXcf24Uk
+id: user.user.field_member_expires
+field_name: field_member_expires
+entity_type: user
+bundle: user
+label: 'Membership expires'
+description: 'Membership is current through the end of this day. Set by member uploads; only member managers can change it.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

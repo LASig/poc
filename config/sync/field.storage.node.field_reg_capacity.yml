@@ -1,0 +1,25 @@
+uuid: 9c279d60-a8f2-4617-9c46-659e2ba67d70
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+  enforced:
+    module:
+      - lasig_registration
+_core:
+  default_config_hash: I4oP_-EuH5KTZHxmiBKJdc1CsOXZy4NXbPsnVTmnzyQ
+id: node.field_reg_capacity
+field_name: field_reg_capacity
+entity_type: node
+type: integer
+settings:
+  unsigned: true
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

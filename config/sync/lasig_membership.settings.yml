@@ -1,0 +1,5 @@
+_core:
+  default_config_hash: y8lxH0-4fkCynVZmdYD8xJXXVooCcnmnF_09VSx9sCs
+default_months: 12
+remove_role_on_expiry: true
+max_code_days: 31

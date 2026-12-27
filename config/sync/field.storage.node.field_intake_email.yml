@@ -1,0 +1,21 @@
+uuid: b4a6f583-c62a-401a-b68f-b680faa265f5
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: WwzrciRjugcn7hta1BHMs6bvkvdTE3iWMmCStHmZ3lo
+id: node.field_intake_email
+field_name: field_intake_email
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

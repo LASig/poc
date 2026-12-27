@@ -1,0 +1,16 @@
+uuid: 935743f0-b357-4d19-93b0-f9dc0baa75bb
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - lasig_calendar
+_core:
+  default_config_hash: eFn4NwA5DQgank0k3W6g6MKUKd24KXP42OmGQCi0F3o
+name: 'Calendar announcement'
+type: calendar_intake
+description: 'A record of an announcement email or web page processed for the calendar, kept so the same one is not processed twice. Never published.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

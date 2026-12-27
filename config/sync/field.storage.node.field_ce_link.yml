@@ -1,0 +1,21 @@
+uuid: fe74621a-32ec-498a-9401-92c1778955a0
+langcode: en
+status: true
+dependencies:
+  module:
+    - link
+    - node
+_core:
+  default_config_hash: F-qR2S65EEpx9M2HF8N2YNxvEiY9BNmRYZREMhH6YwY
+id: node.field_ce_link
+field_name: field_ce_link
+entity_type: node
+type: link
+settings: {  }
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

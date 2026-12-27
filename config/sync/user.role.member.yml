@@ -1,0 +1,14 @@
+uuid: a5ef2e1c-b075-4039-a22d-69548a381633
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - lasig_membership
+_core:
+  default_config_hash: j0UrDCjaWDjlhS9N0qCjIcIHtPP5TrpNzM0EsRHI_ZA
+id: member
+label: Member
+weight: 3
+is_admin: false
+permissions: {  }

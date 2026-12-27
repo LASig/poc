@@ -1,0 +1,25 @@
+uuid: ab27a5e2-b26b-47dd-9af0-8323a487a28e
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_first_name
+  module:
+    - user
+  enforced:
+    module:
+      - lasig_membership
+_core:
+  default_config_hash: Lx8CqAKczrAY7uuOTe_ocbdifhujbc4NnQ8IJqIaHNA
+id: user.user.field_first_name
+field_name: field_first_name
+entity_type: user
+bundle: user
+label: 'First name'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

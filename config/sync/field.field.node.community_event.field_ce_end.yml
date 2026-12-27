@@ -1,0 +1,23 @@
+uuid: ddb7042a-c749-47b6-bf67-5b717a366a1c
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ce_end
+    - node.type.community_event
+  module:
+    - datetime
+_core:
+  default_config_hash: zJ2Qm5RjNcU7g54hcDc4-NB3XjEdhfJwguvlNtj9AvM
+id: node.community_event.field_ce_end
+field_name: field_ce_end
+entity_type: node
+bundle: community_event
+label: 'Last day'
+description: 'For events that run over several days.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

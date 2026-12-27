@@ -1,0 +1,25 @@
+uuid: db821ab5-184d-4ea6-8576-d9fbcf0a022d
+langcode: en
+status: true
+dependencies:
+  module:
+    - datetime
+    - user
+  enforced:
+    module:
+      - lasig_membership
+_core:
+  default_config_hash: IgwICsBFyssII9elq10eKvDPNs9j0SHP0j9bwKR02uA
+id: user.field_member_expires
+field_name: field_member_expires
+entity_type: user
+type: datetime
+settings:
+  datetime_type: date
+module: datetime
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

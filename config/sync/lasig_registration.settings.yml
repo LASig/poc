@@ -1,0 +1,17 @@
+_core:
+  default_config_hash: mOh2gSho4Z7wZNEt8BdMv4g544oleMrzNosgtODyK1M
+langcode: en
+zoom_enabled: true
+zoom_kind: webinar
+zoom_account_id: YqRheEtLQhSG4JvVAfhHxw
+zoom_client_id: 4Wn89VCIRwGz6wUJ_e8Nkg
+zoom_secret_key: zoom_client_secret
+zoom_user: video.zoom@la-siggraph.org
+eventbrite_enabled: true
+eventbrite_token_key: eventbrite_private_token
+eventbrite_organization_id: '2983916060908'
+eventbrite_listed: true
+eventbrite_ticket_name: 'General admission'
+eventbrite_currency: USD
+default_capacity: 100
+update_on_save: true

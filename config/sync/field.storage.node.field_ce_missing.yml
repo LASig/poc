@@ -1,0 +1,21 @@
+uuid: b96a66a6-e40c-4f24-828c-49e4f2bd7339
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: CKD67ogVPsfwo9__G_OIoC9ctcbBpRW85N1Y0Ny_Iss
+id: node.field_ce_missing
+field_name: field_ce_missing
+entity_type: node
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

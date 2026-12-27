@@ -1,0 +1,25 @@
+uuid: f8c2f6b8-5c07-462d-802d-26aa2d62a51e
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ce_kind
+    - node.type.community_event
+  module:
+    - options
+_core:
+  default_config_hash: kBZB6PGPs9OPVQNWoe-O37MyqYYrT69nzzf4aLrrdgA
+id: node.community_event.field_ce_kind
+field_name: field_ce_kind
+entity_type: node
+bundle: community_event
+label: Kind
+description: ''
+required: true
+translatable: false
+default_value:
+  -
+    value: event
+default_value_callback: ''
+settings: {  }
+field_type: list_string

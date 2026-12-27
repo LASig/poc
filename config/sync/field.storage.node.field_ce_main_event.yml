@@ -1,0 +1,21 @@
+uuid: 39ee9a53-98bb-4afc-a8e9-0fd028671c70
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: uXmvwozFVz9WIteCqRlsvXIPGzLeq1UJPD8h33laDM4
+id: node.field_ce_main_event
+field_name: field_ce_main_event
+entity_type: node
+type: entity_reference
+settings:
+  target_type: node
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

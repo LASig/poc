@@ -1,0 +1,21 @@
+uuid: 76e35d3a-a466-4860-87de-0891bab2ca6f
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_intake_reason
+    - node.type.calendar_intake
+_core:
+  default_config_hash: yy_i0PQ-Ne6E82gCY5v-0Djnm6gOmVXwLL3FL4PI53M
+id: node.calendar_intake.field_intake_reason
+field_name: field_intake_reason
+entity_type: node
+bundle: calendar_intake
+label: Reason
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

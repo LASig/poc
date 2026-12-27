@@ -3,9 +3,13 @@ langcode: en
 status: true
 dependencies:
   config:
+    - field.field.user.user.field_first_name
+    - field.field.user.user.field_last_name
+    - field.field.user.user.field_member_expires
     - field.field.user.user.user_picture
     - image.style.thumbnail
   module:
+    - datetime
     - image
     - user
 _core:
@@ -15,6 +19,15 @@ targetEntityType: user
 bundle: user
 mode: default
 content:
+  field_member_expires:
+    type: datetime_custom
+    label: inline
+    settings:
+      timezone_override: ''
+      date_format: 'F j, Y'
+    third_party_settings: {  }
+    weight: 10
+    region: content
   user_picture:
     type: image
     label: hidden
@@ -28,4 +41,6 @@ content:
     region: content
 hidden:
   created: true
+  field_first_name: true
+  field_last_name: true
   member_for: true

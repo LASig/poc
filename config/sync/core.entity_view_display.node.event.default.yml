@@ -10,10 +10,15 @@ dependencies:
     - field.field.node.event.field_event_start
     - field.field.node.event.field_flyer_description
     - field.field.node.event.field_generation_info
+    - field.field.node.event.field_postcard
+    - field.field.node.event.field_reg_capacity
+    - field.field.node.event.field_reg_format
+    - field.field.node.event.field_reg_venue
     - field.field.node.event.field_specialthanks
     - node.type.event
   module:
     - datetime
+    - image
     - text
     - user
 _core:
@@ -55,12 +60,28 @@ content:
     third_party_settings: {  }
     weight: 0
     region: content
+  field_postcard:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: -1
+    region: content
   field_specialthanks:
     type: basic_string
     label: above
     settings: {  }
     third_party_settings: {  }
     weight: 4
+    region: content
+  lasig_registration_links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 5
     region: content
   links:
     settings: {  }
@@ -71,3 +92,6 @@ hidden:
   field_event_notes: true
   field_flyer_description: true
   field_generation_info: true
+  field_reg_capacity: true
+  field_reg_format: true
+  field_reg_venue: true

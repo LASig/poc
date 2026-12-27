@@ -1,0 +1,23 @@
+uuid: c566fd96-abd6-44dd-bcb1-bc23896af11f
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_intake_verdict
+    - node.type.calendar_intake
+  module:
+    - options
+_core:
+  default_config_hash: bJYexcnBbZdiYJYsQaLKb-VHgx36o4M-cfW5vaMIre8
+id: node.calendar_intake.field_intake_verdict
+field_name: field_intake_verdict
+entity_type: node
+bundle: calendar_intake
+label: Verdict
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

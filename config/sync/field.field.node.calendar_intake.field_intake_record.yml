@@ -1,0 +1,21 @@
+uuid: f1732443-d8b0-4df9-9955-f9e09789de6d
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_intake_record
+    - node.type.calendar_intake
+_core:
+  default_config_hash: tUYu4Vogr8QEpbQVwXAVyvjcTsHGAK9ABENu8DSvYHE
+id: node.calendar_intake.field_intake_record
+field_name: field_intake_record
+entity_type: node
+bundle: calendar_intake
+label: 'Processing record'
+description: 'Models used and what they returned.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

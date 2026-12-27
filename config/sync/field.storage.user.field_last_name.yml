@@ -1,0 +1,26 @@
+uuid: 64e2d39a-aba7-4e47-a440-8f4ca98d5413
+langcode: en
+status: true
+dependencies:
+  module:
+    - user
+  enforced:
+    module:
+      - lasig_membership
+_core:
+  default_config_hash: K0ELorwCJJef1h48j5mOxOSdah5O3XVn1VQAR3eK8TY
+id: user.field_last_name
+field_name: field_last_name
+entity_type: user
+type: string
+settings:
+  max_length: 100
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

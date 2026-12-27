@@ -10,10 +10,16 @@ dependencies:
     - field.field.node.event.field_event_start
     - field.field.node.event.field_flyer_description
     - field.field.node.event.field_generation_info
+    - field.field.node.event.field_postcard
+    - field.field.node.event.field_reg_capacity
+    - field.field.node.event.field_reg_format
+    - field.field.node.event.field_reg_venue
     - field.field.node.event.field_specialthanks
+    - image.style.thumbnail
     - node.type.event
   module:
     - datetime
+    - image
     - inline_entity_form
     - path
 _core:
@@ -62,6 +68,35 @@ content:
     weight: 1
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_postcard:
+    type: image_image
+    weight: 1
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_reg_capacity:
+    type: number
+    weight: 32
+    region: content
+    settings:
+      placeholder: ''
+    third_party_settings: {  }
+  field_reg_format:
+    type: options_buttons
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_reg_venue:
+    type: string_textarea
+    weight: 31
+    region: content
+    settings:
+      rows: 4
+      placeholder: ''
     third_party_settings: {  }
   field_specialthanks:
     type: string_textarea
