@@ -51,6 +51,36 @@ kept, and a renewal upload gives the role back. Can be switched off at
 Only users with *Manage members* or *Administer users* can change an
 expiration date. Members can see their own on their profile.
 
+## Discount codes
+
+**People » Discount codes** (`/admin/people/members/codes`). Codes are for
+membership fees only (events are free to members). They are made ahead of
+time and work for a set period: a first and last day, at most 31 days apart
+(a setting).
+
+- **Single-use codes:** each works once. Enter a list of email addresses to
+  make one code per person that works only with that address, or a number
+  of codes to hand out. Codes look like `K7QM-3XPA` (no 0/O or 1/I/L), with
+  an optional prefix.
+- **A shared code** for a general promotion, such as `SIGGRAPH2027`: anyone
+  can use it once per email address, optionally up to a total number of uses.
+- **Gives:** a free membership, a percentage off, or an amount off.
+- Each batch page lists its codes, who each is for, and who used them, with
+  a CSV download for a mail merge and a button to withdraw the codes.
+- Typing is forgiving: letter case, spaces and dashes are ignored.
+
+**Using a code** (`/membership/redeem`): name, email and code. A
+free-membership code makes the person a member at once (default length), or
+adds the default length to a current membership counted from the end of its
+expiration month. New members get the welcome email with a link to set a
+password. Codes for a percentage or amount off are checked and explained but
+can't be used until online sign-up with payment exists. Ten failed tries an
+hour from one address are allowed, against guessing.
+
+To open the page to the public, give *Redeem membership codes* to Anonymous
+and Authenticated users. `drush lasig-membership:code-check CODE email`
+checks a code without using it.
+
 ## Drush
 
 ```bash
@@ -63,4 +93,5 @@ vendor/bin/drush lasig-membership:expire
 
 - What a Member can do or see on the site (the role has no permissions yet).
 - Renewal reminder emails before a membership ends.
-- Payments; member self-service sign-up and renewal.
+- Payments and online sign-up and renewal, where percentage and amount codes
+  will be entered.

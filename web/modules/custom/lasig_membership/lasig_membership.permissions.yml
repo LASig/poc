@@ -2,3 +2,12 @@ import members:
   title: 'Manage members'
   description: 'Upload member lists, which creates and updates accounts, and see the members list and expiration dates.'
   restrict access: true
+
+manage membership codes:
+  title: 'Manage membership discount codes'
+  description: 'Make, withdraw and download discount codes, and see who used them.'
+  restrict access: true
+
+redeem membership codes:
+  title: 'Redeem membership codes'
+  description: 'Use the page where a free-membership code creates or renews a membership. Give this to Anonymous and Authenticated to open the page to everyone.'

@@ -75,6 +75,17 @@ final class LasigMembershipCommands extends DrushCommands {
   }
 
   /**
+   * Checks a discount code without using it.
+   */
+  #[CLI\Command(name: 'lasig-membership:code-check', aliases: ['lmcc'])]
+  #[CLI\Argument(name: 'code', description: 'The code.')]
+  #[CLI\Argument(name: 'email', description: 'Email address it would be used with.')]
+  public function codeCheck(string $code, string $email = ''): void {
+    $check = \Drupal::service('lasig_membership.codes')->check($code, $email);
+    $this->io()->writeln(($check['ok'] ? 'Usable: ' : 'Not usable: ') . $check['message']);
+  }
+
+  /**
    * Removes the Member role from memberships that have ended.
    */
   #[CLI\Command(name: 'lasig-membership:expire')]

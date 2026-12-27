@@ -38,6 +38,87 @@ function lasig_membership_install(bool $is_syncing): void {
 }
 
 /**
+ * Implements hook_schema().
+ *
+ * Discount codes: batches, their codes, and each use of a code.
+ */
+function lasig_membership_schema(): array {
+  $schema['lasig_membership_code_batch'] = [
+    'description' => 'A set of membership discount codes made together.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'label' => ['type' => 'varchar', 'length' => 128, 'not null' => TRUE, 'default' => '', 'description' => 'What the codes are for.'],
+      'kind' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE, 'default' => 'single', 'description' => 'single: each code once; shared: one code, once per email.'],
+      'discount_type' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE, 'default' => 'percent', 'description' => 'percent, amount or free.'],
+      'discount_value' => ['type' => 'numeric', 'precision' => 10, 'scale' => 2, 'not null' => TRUE, 'default' => 0],
+      'starts' => ['type' => 'varchar', 'length' => 10, 'not null' => FALSE, 'description' => 'First day it can be used, Y-m-d.'],
+      'ends' => ['type' => 'varchar', 'length' => 10, 'not null' => FALSE, 'description' => 'Last day it can be used, Y-m-d.'],
+      'max_uses' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0, 'description' => 'Most uses per code; 0 is no limit.'],
+      'status' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 1, 'description' => '1 active, 0 withdrawn.'],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0, 'description' => 'Who made it.'],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['id'],
+  ];
+  $schema['lasig_membership_code'] = [
+    'description' => 'A membership discount code.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'batch_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'code' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'description' => 'Capitals and digits only.'],
+      'uses' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'email' => ['type' => 'varchar', 'length' => 254, 'not null' => FALSE, 'description' => 'The one person who may use it, if it is theirs alone.'],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => ['code' => ['code']],
+    'indexes' => ['batch_id' => ['batch_id']],
+  ];
+  $schema['lasig_membership_code_use'] = [
+    'description' => 'One use of a membership discount code.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'code_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'email' => ['type' => 'varchar', 'length' => 254, 'not null' => TRUE, 'default' => ''],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'note' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['code_email' => ['code_id', 'email']],
+  ];
+  return $schema;
+}
+
+/**
+ * Adds the discount code tables.
+ */
+function lasig_membership_update_11001(): string {
+  $schema = \Drupal::database()->schema();
+  foreach (lasig_membership_schema() as $table => $definition) {
+    if (!$schema->tableExists($table)) {
+      $schema->createTable($table, $definition);
+    }
+  }
+  return 'Added the membership discount code tables.';
+}
+
+/**
+ * Adds person-specific codes and the longest code period.
+ */
+function lasig_membership_update_11002(): string {
+  $schema = \Drupal::database()->schema();
+  $definition = lasig_membership_schema()['lasig_membership_code']['fields']['email'];
+  if ($schema->tableExists('lasig_membership_code') && !$schema->fieldExists('lasig_membership_code', 'email')) {
+    $schema->addField('lasig_membership_code', 'email', $definition);
+  }
+  $config = \Drupal::configFactory()->getEditable('lasig_membership.settings');
+  if ($config->get('max_code_days') === NULL) {
+    $config->set('max_code_days', 31)->save();
+  }
+  return 'Codes can belong to one person; codes work for at most 31 days.';
+}
+
+/**
  * Implements hook_uninstall().
  */
 function lasig_membership_uninstall(bool $is_syncing): void {

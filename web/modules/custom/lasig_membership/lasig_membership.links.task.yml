@@ -3,3 +3,9 @@ lasig_membership.list:
   route_name: lasig_membership.list
   base_route: entity.user.collection
   weight: 5
+
+lasig_membership.codes:
+  title: 'Discount codes'
+  route_name: lasig_membership.codes
+  base_route: entity.user.collection
+  weight: 6

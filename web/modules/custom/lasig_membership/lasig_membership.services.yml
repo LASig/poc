@@ -9,3 +9,7 @@ services:
   lasig_membership.manager:
     class: Drupal\lasig_membership\MembershipManager
     arguments: ['@entity_type.manager', '@config.factory', '@datetime.time', '@logger.channel.lasig_membership', '@password_generator']
+
+  lasig_membership.codes:
+    class: Drupal\lasig_membership\DiscountCodes
+    arguments: ['@database', '@lasig_membership.manager', '@datetime.time', '@current_user', '@logger.channel.lasig_membership']

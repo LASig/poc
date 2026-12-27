@@ -161,6 +161,21 @@ class MembershipManager {
   }
 
   /**
+   * The new expiration for someone joining or renewing today.
+   *
+   * A current member gets the default length counted from the end of their
+   * current expiration month; anyone else gets the default from today.
+   */
+  public function renewalExpiry(?UserInterface $account): string {
+    $months = (int) ($this->configFactory->get('lasig_membership.settings')->get('default_months') ?: 12);
+    $current = $account ? $this->expiry($account) : '';
+    if ($current !== '' && $current >= $this->today()->format('Y-m-d')) {
+      return MemberListParser::defaultExpiry(new \DateTimeImmutable($current), $months);
+    }
+    return $this->defaultExpiry();
+  }
+
+  /**
    * Removes the Member role from memberships that have ended.
    *
    * A membership runs through its expiration day, so it ends on the day
