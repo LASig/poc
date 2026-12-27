@@ -37,3 +37,19 @@ function lasig_calendar_node_view_alter(array &$build, NodeInterface $node, Enti
 function lasig_calendar_cron(): void {
   \Drupal::service('lasig_calendar.scheduler')->cron();
 }
+
+/**
+ * Implements hook_views_data_alter().
+ *
+ * Adds the "LASig badge" field for calendar views: for chapter events, a
+ * very small postcard image with "LASig" beside it; nothing for other
+ * content.
+ */
+function lasig_calendar_views_data_alter(array &$data): void {
+  $data['node_field_data']['lasig_calendar_badge'] = [
+    'title' => t('LASig badge'),
+    'help' => t('For chapter events: a very small postcard image with "LASig" beside it. Empty for community events and other content.'),
+    'field' => ['id' => 'lasig_calendar_badge'],
+  ];
+}
+

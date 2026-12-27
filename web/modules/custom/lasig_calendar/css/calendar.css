@@ -1,0 +1,25 @@
+/**
+ * The LASig badge on calendar items: a very small postcard with "LASig"
+ * to its right.
+ */
+.lasig-cal-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-bottom: 0.2em;
+}
+
+.lasig-cal-badge__image {
+  display: block;
+  width: 48px;
+  max-width: 48px;
+  height: auto;
+  border-radius: 2px;
+}
+
+.lasig-cal-badge__label {
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}

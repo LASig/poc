@@ -96,6 +96,10 @@ site (view `calendar`, page at `/calendar`):
   without labels.
 - Format settings: tick both date fields; start week on **Sunday**;
   Default date **now**, so the calendar opens on the current month.
+- First field: **LASig badge** (no label, hide if empty). For chapter
+  events it shows the postcard image very small (48 pixels wide, image style
+  `lasig_calendar_thumb`) with "LASig" to its right; community events get
+  nothing. The postcard is the event's **Postcard image** field.
 - Pager: **Calendar navigation by month**, with the reset button on.
   Advanced → Use AJAX: Yes.
 - Save, then `vendor/bin/drush config:export -y` and commit.

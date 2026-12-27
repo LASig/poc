@@ -161,3 +161,33 @@ function lasig_event_update_11006(): string {
   }
   return 'Added a language code to the settings.';
 }
+
+/**
+ * Adds the postcard image to events.
+ *
+ * Reuses the picture field storage that presenters already have.
+ */
+function lasig_event_update_11007(): string {
+  $path = \Drupal::service('extension.list.module')->getPath('lasig_event') . '/config/install/';
+  if (!\Drupal\field\Entity\FieldConfig::loadByName('node', 'event', 'field_picture')) {
+    $values = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/' . $path . 'field.field.node.event.field_picture.yml');
+    \Drupal\field\Entity\FieldConfig::create($values)->save();
+  }
+  if ($form = \Drupal\Core\Entity\Entity\EntityFormDisplay::load('node.event.default')) {
+    $form->setComponent('field_picture', [
+      'type' => 'image_image',
+      'weight' => 1,
+      'settings' => ['progress_indicator' => 'throbber', 'preview_image_style' => 'thumbnail'],
+    ])->save();
+  }
+  if ($view = \Drupal\Core\Entity\Entity\EntityViewDisplay::load('node.event.default')) {
+    $view->setComponent('field_picture', [
+      'type' => 'image',
+      'label' => 'hidden',
+      'weight' => -1,
+      'settings' => ['image_link' => '', 'image_style' => '', 'image_loading' => ['attribute' => 'lazy']],
+    ])->save();
+  }
+  return 'Added the postcard image to events.';
+}
+

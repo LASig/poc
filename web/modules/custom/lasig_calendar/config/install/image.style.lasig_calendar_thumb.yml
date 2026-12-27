@@ -1,0 +1,17 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+    - lasig_calendar
+name: lasig_calendar_thumb
+label: 'Calendar thumbnail (48 pixels wide)'
+effects:
+  2576ca1a-03d6-4a32-9292-ce1c51a557e8:
+    uuid: 2576ca1a-03d6-4a32-9292-ce1c51a557e8
+    id: image_scale
+    weight: 1
+    data:
+      width: 48
+      height: null
+      upscale: false
