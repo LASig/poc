@@ -16,6 +16,7 @@
     ],
     "require": {
         "composer/installers": "^2.3",
+        "cweagans/composer-patches": "^1.7",
         "drupal/ai": "^1.5",
         "drupal/ai_provider_anthropic": "^1.2",
         "drupal/calendar_view": "^2.1",
