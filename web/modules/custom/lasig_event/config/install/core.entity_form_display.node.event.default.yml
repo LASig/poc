@@ -9,10 +9,12 @@ dependencies:
   - field.field.node.event.field_event_start
   - field.field.node.event.field_flyer_description
   - field.field.node.event.field_generation_info
+  - field.field.node.event.field_postcard
   - field.field.node.event.field_specialthanks
   - node.type.event
   module:
   - datetime
+  - image
   - inline_entity_form
   - path
 id: node.event.default
@@ -33,6 +35,14 @@ content:
     weight: 1
     region: content
     settings: {}
+    third_party_settings: {}
+  field_postcard:
+    type: image_image
+    weight: 1
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
     third_party_settings: {}
   field_event_notes:
     type: string_textarea

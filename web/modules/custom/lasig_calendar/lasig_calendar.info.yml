@@ -7,8 +7,10 @@ configure: lasig_calendar.settings
 dependencies:
   - drupal:node
   - drupal:datetime
+  - drupal:image
   - drupal:link
   - drupal:options
   - drupal:path
   - ai:ai
   - lasig_event:lasig_event
+  - key:key

@@ -1,0 +1,45 @@
+--- a/src/Plugin/views/style/CalendarViewBase.php
++++ b/src/Plugin/views/style/CalendarViewBase.php
+@@ -264,2 +264,23 @@
+   /**
++   * Converts a stored date field value to a timestamp.
++   *
++   * Datetime and daterange fields store date-and-time values in UTC, without
++   * a zone (for example 2026-12-17T01:00:00). strtotime() would read them in
++   * the request's time zone, shifting events onto the wrong day, so they are
++   * read as UTC here. Other values keep the module's usual handling.
++   *
++   * @param mixed $value
++   *   A stored value: a timestamp, a datetime storage string or a date.
++   *
++   * @return int
++   *   The UNIX timestamp.
++   */
++  protected function storedValueToTimestamp($value): int {
++    if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/', $value)) {
++      return (new \DateTime($value, new \DateTimeZone('UTC')))->getTimestamp();
++    }
++    return _calendar_view_ensure_timestamp_value($value);
++  }
++
++  /**
+    * {@inheritDoc}
+@@ -700,6 +721,6 @@
+ 
+     // Make sure values are timestamps.
+-    $values['value'] = _calendar_view_ensure_timestamp_value($values['value']);
+-    $values['end_value'] = (_calendar_view_ensure_timestamp_value($values['end_value'] ?? $values['value']));
++    $values['value'] = $this->storedValueToTimestamp($values['value']);
++    $values['end_value'] = $this->storedValueToTimestamp($values['end_value'] ?? $values['value']);
+ 
+     // Get offset to fix start/end datetime values.
+@@ -715,7 +736,6 @@
+ 
+     // Transform ISO8601 to timestamp.
+-    if (!ctype_digit($first_value)) {
+-      $first_instance_date = new DateTimePlus($first_value);
+-      $first_value = $first_instance_date->getTimestamp();
++    if (!ctype_digit((string) $first_value)) {
++      $first_value = $this->storedValueToTimestamp($first_value);
+     }
+ 

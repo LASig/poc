@@ -9,10 +9,12 @@ dependencies:
   - field.field.node.event.field_event_start
   - field.field.node.event.field_flyer_description
   - field.field.node.event.field_generation_info
+  - field.field.node.event.field_postcard
   - field.field.node.event.field_specialthanks
   - node.type.event
   module:
   - datetime
+  - image
   - text
   - user
 id: node.event.default
@@ -20,6 +22,17 @@ targetEntityType: node
 bundle: event
 mode: default
 content:
+  field_postcard:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {}
+    weight: -1
+    region: content
   field_event_start:
     type: datetime_default
     label: inline

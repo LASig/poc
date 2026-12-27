@@ -83,16 +83,76 @@ Give a web page address, or paste the email including its Subject line.
 
 ## Month view
 
-Built once in the Views UI (Structure → Views → Add view):
+Built once in the Views UI (Structure → Views → Add view), as on the test
+site (view `calendar`, page at `/calendar`):
 
-- Show **Content** of type **All**; create a **page** at `/calendar` and
-  choose Calendar View's **month** calendar as the display format; show all
-  items (no limit).
+- Show **Content** of type **All**, unsorted; create a **page** at
+  `/calendar` with display format **Calendar by month**, output as
+  **fields**, items to display **0** (all), no pager.
 - Filter criteria: Published = Yes; Content type is one of **Event**,
   **Community event**.
-- Fields: Title (linked to content), **Event: Date and start time**
-  (`field_event_start`) and **Community event: Date and time**
-  (`field_ce_start`). Leave both date fields visible or hidden as you prefer.
-- Format settings: choose both date fields as the calendar's date fields.
-- Pager: **Navigation by month**. Advanced → Use AJAX: Yes.
+- Fields: Title (linked to content), **Date and start time**
+  (`field_event_start`) and **Date and time** (`field_ce_start`), both
+  without labels.
+- Format settings: tick both date fields; start week on **Sunday**;
+  Default date **now**, so the calendar opens on the current month.
+- First field: **LASig badge** (no label, hide if empty). For chapter
+  events it shows the postcard image very small (48 pixels wide, image style
+  `lasig_calendar_thumb`) with "LASig" to its right; community events get
+  nothing. The postcard is the event's **Postcard image** field (`field_postcard`, the
+  same name as on the live site).
+- Pager: **Calendar navigation by month**, with the reset button on.
+  Advanced → Use AJAX: Yes.
 - Save, then `vendor/bin/drush config:export -y` and commit.
+
+**Calendar View patch:** version 2.1.10 reads stored date-and-time values
+(kept in UTC) as local time, so anything after 4 pm Pacific (5 pm in summer)
+appeared on the next day. `patches/calendar_view-utc-datetime.patch` fixes
+this, applied by `cweagans/composer-patches` on every `composer install`.
+Check that the patch still applies when updating Calendar View.
+
+## Announcements mailbox
+
+Emails sent to the chapter announcements list that need approval arrive at
+**website.announcements@la-siggraph.org**. Every hour (cron), the site reads
+new emails there and screens each one:
+
+| Verdict | What happens |
+|---|---|
+| Good | The event and its deadlines are added; complete items are published. |
+| Spam or not an event | Ignored, and never processed again. |
+| Uncertain | Held on **Content » Calendar: held for approval** (`/admin/content/calendar-review`), with *Approve* and *Ignore* buttons. |
+
+- List moderation notices (Mailman, Google Groups) usually wrap the real post
+  as an attached message; the site reads the attached post.
+- Emails are only marked read. Nothing is moved, deleted or replied to.
+- An email seen before (same Message-ID, or the same text already pasted) is
+  skipped. The first read goes back 14 days.
+- Emails that leave details out but link to the event's site have that page
+  read too, as with pasted emails.
+
+Setup:
+
+```bash
+mkdir -p ~/keys && chmod 700 ~/keys
+nano ~/keys/announcements.imap.key    # the mailbox password
+chmod 600 ~/keys/announcements.imap.key
+```
+
+Add a Key (type Authentication, provider File, *Strip trailing line breaks*
+ticked) pointing at `/home/lasadmin/keys/announcements.imap.key`. Then in
+**Configuration » Content » Calendar email processing**, under *Announcements
+mailbox*, enter the IMAP server, choose the key, tick *Read the mailbox* and
+save. Test with `drush lasig-calendar:mailbox`.
+
+## Watched sites
+
+Under *Watched sites* in the same settings, list the addresses to visit once
+a week: a chapter's events page or home page. Each visit follows links from
+listing pages to the events' own pages, adds new events, and updates events
+whose pages changed (pages that haven't changed cost no AI requests). Pages
+on the pre-approved sites are published when complete; others are screened
+and held for review. Test with `drush lasig-calendar:watch`.
+
+Both jobs run from cron, so cron must run on the server (Reports » Status
+report shows the last run).

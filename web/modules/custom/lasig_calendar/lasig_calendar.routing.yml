@@ -13,3 +13,11 @@ lasig_calendar.settings:
     _title: 'Calendar email processing'
   requirements:
     _permission: 'administer lasig calendar'
+
+lasig_calendar.review:
+  path: '/admin/content/calendar-review'
+  defaults:
+    _form: '\Drupal\lasig_calendar\Form\ReviewForm'
+    _title: 'Calendar announcements held for approval'
+  requirements:
+    _permission: 'submit calendar emails'

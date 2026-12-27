@@ -10,3 +10,11 @@ services:
   lasig_calendar.fetcher:
     class: Drupal\lasig_calendar\PageFetcher
     arguments: ['@http_client']
+
+  lasig_calendar.mailbox:
+    class: Drupal\lasig_calendar\MailboxReader
+    arguments: ['@config.factory', '@key.repository']
+
+  lasig_calendar.scheduler:
+    class: Drupal\lasig_calendar\CalendarScheduler
+    arguments: ['@lasig_calendar.intake', '@lasig_calendar.mailbox', '@config.factory', '@state', '@datetime.time', '@logger.channel.lasig_calendar']

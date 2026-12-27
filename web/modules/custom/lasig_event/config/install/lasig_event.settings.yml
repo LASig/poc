@@ -1,3 +1,4 @@
+langcode: en
 timezone: America/Los_Angeles
 rules: |-
   Use only facts given in INPUT. Never invent a venue, a link, a price, a date, a recording promise, a credential, an award or a project name. If something is not given, leave it out.

@@ -38,6 +38,17 @@ class EmailIntake {
   protected ?array $source = NULL;
 
   /**
+   * Where the announcement being processed came from: pasted, web, mailbox
+   * (the announcements mailbox) or approved (a held one an editor approved).
+   */
+  protected string $origin = 'pasted';
+
+  /**
+   * Whether items from the current announcement may be published.
+   */
+  protected bool $publishable = FALSE;
+
+  /**
    * Fields every calendar item needs before it can be published.
    */
   public const REQUIRED = ['title', 'date', 'description', 'location', 'more_info_url'];
@@ -59,10 +70,14 @@ class EmailIntake {
    * link(s) to the event's own page, which are fetched and checked in turn,
    * up to the configured number of links deep and number of events.
    *
+   * With $recheck (the weekly visit to watched sites), event pages seen
+   * before are read again, and processed again only if their text changed,
+   * so moved dates and new details reach the calendar.
+   *
    * @return array[]
    *   One result per event page, in the shape process() returns.
    */
-  public function processUrl(string $url, bool $force = FALSE): array {
+  public function processUrl(string $url, bool $force = FALSE, bool $recheck = FALSE): array {
     $settings = $this->configFactory->get('lasig_calendar.settings');
     $max_hops = max(0, (int) ($settings->get('max_hops') ?? 2));
     $max_events = max(1, (int) ($settings->get('max_events') ?? 5));
@@ -80,7 +95,8 @@ class EmailIntake {
       }
       $seen[$address] = TRUE;
 
-      if (!$force && ($previous = $this->findIntake($this->urlFingerprint($address)))) {
+      $previous = $force ? NULL : $this->findIntake($this->urlFingerprint($address));
+      if ($previous && (!$recheck || $previous->get('field_intake_verdict')->value === 'not_legitimate')) {
         $results[] = $this->duplicate($previous);
         continue;
       }
@@ -93,7 +109,8 @@ class EmailIntake {
       }
 
       $type = 'event';
-      if ($depth < $max_hops) {
+      // A page already known as an event page needs no second look.
+      if ($depth < $max_hops && !$previous) {
         try {
           [$nav] = $this->ask('screen', $this->navigatePrompt($page));
           $type = in_array($nav['type'] ?? '', ['event', 'hub', 'not_event'], TRUE) ? $nav['type'] : 'event';
@@ -126,7 +143,8 @@ class EmailIntake {
         'title' => $page['title'],
         'followed_from' => $path,
         'trusted' => $trusted,
-      ]);
+        'recheck' => $recheck,
+      ], 'web');
     }
     if (!$results) {
       $results[] = ['status' => 'error', 'message' => 'Nothing could be processed from that address.', 'intake' => NULL, 'items' => []];
@@ -141,13 +159,24 @@ class EmailIntake {
    *   The pasted email (headers optional).
    * @param bool $force
    *   Process even if seen before, and skip the legitimacy check.
+   * @param array|null $source
+   *   For a web page: url, title, trusted, and recheck (process again if
+   *   the page text changed).
+   * @param string $origin
+   *   pasted (by an editor; assumed good, held for review), web, mailbox
+   *   (screened: good ones are published, bad ones ignored, uncertain ones
+   *   held for approval), or approved (a held announcement an editor
+   *   approved: published when complete).
+   * @param string $message_id
+   *   For a mailbox email, its Message-ID, used to recognise it again.
    *
    * @return array
-   *   'status': duplicate | not_legitimate | needs_review | created | error;
+   *   'status': duplicate | unchanged | not_legitimate | needs_review |
+   *   created | error;
    *   'message': a sentence for the editor; 'intake': the record node;
    *   'items': list of ['node' => NodeInterface, 'missing' => string[]].
    */
-  public function process(string $email, bool $force = FALSE, ?array $source = NULL): array {
+  public function process(string $email, bool $force = FALSE, ?array $source = NULL, string $origin = 'pasted', string $message_id = ''): array {
     // An "email" that is only a web address is handled as a page.
     if ($source === NULL && preg_match('#^\s*(https?://\S+)\s*$#i', $email, $m)) {
       $results = $this->processUrl($m[1], $force);
@@ -158,11 +187,28 @@ class EmailIntake {
     if ($email === '') {
       return ['status' => 'error', 'message' => 'The email is empty.', 'intake' => NULL, 'items' => []];
     }
-    $hash = $source ? $this->urlFingerprint($source['url']) : $this->fingerprint($email);
+    $hash = $source ? $this->urlFingerprint($source['url']) : ($message_id !== '' ? hash('sha256', 'msgid|' . strtolower(trim($message_id, '<> '))) : $this->fingerprint($email));
+    $content_hash = $this->fingerprint($email);
 
     $previous = $this->findIntake($hash);
+    // A mailbox email whose text was already processed (sent twice, or also
+    // pasted) is a duplicate too.
+    if (!$previous && $origin === 'mailbox') {
+      $previous = $this->findIntake($content_hash);
+    }
     if ($previous && !$force) {
-      return $this->duplicate($previous);
+      if (empty($source['recheck'])) {
+        return $this->duplicate($previous);
+      }
+      $before = json_decode((string) $previous->get('field_intake_record')->value, TRUE) ?: [];
+      if (($before['content_hash'] ?? '') === $content_hash) {
+        return [
+          'status' => 'unchanged',
+          'message' => sprintf('"%s" has not changed since it was last read.', $previous->label()),
+          'intake' => $previous,
+          'items' => [],
+        ];
+      }
     }
 
     $values = [
@@ -176,16 +222,23 @@ class EmailIntake {
       $values['field_intake_url'] = ['uri' => $source['url']];
     }
     $intake = $previous ?? $this->storage()->create($values);
-    $record = ['processed' => date('c'), 'forced' => $force, 'source' => $source ?? 'pasted email'];
+    $record = ['processed' => date('c'), 'forced' => $force, 'origin' => $origin, 'source' => $source ?? ($origin === 'mailbox' ? 'announcements mailbox' : 'pasted email'), 'content_hash' => $content_hash];
+    if ($message_id !== '') {
+      $record['message_id'] = $message_id;
+    }
     $this->source = $source;
+    $this->origin = $origin;
+    $settings = $this->configFactory->get('lasig_calendar.settings');
+    $this->publishable = $origin === 'approved' || ($origin === 'mailbox' && (bool) $settings->get('mailbox_publish'));
 
     try {
       // Stage 1: screening. Pasted emails are assumed good, and pre-approved
-      // sites are trusted; only other web pages are screened.
+      // sites are trusted; other web pages and mailbox emails are screened.
       if ($force) {
-        $record['screen'] = 'skipped (forced)';
+        $record['screen'] = $origin === 'approved' ? 'skipped (approved by an editor)' : 'skipped (forced)';
+        $reason = $origin === 'approved' ? 'Approved by an editor.' : NULL;
       }
-      elseif ($source === NULL) {
+      elseif ($source === NULL && $origin !== 'mailbox') {
         $record['screen'] = 'skipped (pasted email, assumed good)';
         $reason = 'Pasted email, assumed good. Not shown publicly until reviewed.';
       }
@@ -207,7 +260,7 @@ class EmailIntake {
             'status' => $verdict,
             'message' => $verdict === 'not_legitimate'
               ? 'Judged not legitimate, so nothing was added. It is flagged and will not be processed again. Reason: ' . $reason
-              : 'The screening was unsure, so nothing was added. Check the email and use "Process again" if it is a real event. Reason: ' . $reason,
+              : 'The screening was unsure, so it is held for approval on the "Held for approval" page. Reason: ' . $reason,
             'intake' => $intake,
             'items' => [],
           ];
@@ -258,7 +311,7 @@ class EmailIntake {
         'status' => 'created',
         'message' => sprintf('%d calendar item(s) from this announcement (%d updated from an earlier announcement): %d published, %d not published%s.',
           count($items), $updated, $published, count($items) - $published,
-          ($source === NULL || empty($source['trusted'])) ? ' (only pre-approved sites are published automatically; review and publish the rest)' : ''),
+          ($published < count($items)) ? ' (review and publish the rest; only complete items from pre-approved sites, good mailbox emails and approved announcements are published automatically)' : ''),
         'intake' => $intake,
         'items' => $items,
       ];
@@ -312,9 +365,10 @@ class EmailIntake {
       'field_ce_main_event' => $main?->id(),
     ];
 
-    // Published automatically only from pre-approved sites, and only when
-    // complete. Pasted emails and other sites wait for review.
-    $trusted = !empty($this->source['trusted']);
+    // Published automatically only when complete, and only from pre-approved
+    // sites, good mailbox emails, or announcements an editor approved.
+    // Pasted emails and other sites wait for review.
+    $trusted = !empty($this->source['trusted']) || $this->publishable;
     $publish = $trusted && $missing === [] && (bool) $this->configFactory->get('lasig_calendar.settings')->get('auto_publish');
 
     $existing = $this->match($kind, $title, $key, $values['field_ce_link']['uri'] ?? NULL, $main);
@@ -515,6 +569,7 @@ class EmailIntake {
     return implode("\n\n", [
       'You screen event announcements (emails and web pages) for the community calendar of LA ACM SIGGRAPH, the Los Angeles professional chapter of ACM SIGGRAPH.',
       "WHAT COUNTS AS LEGITIMATE\n" . $guide,
+      $this->origin === 'mailbox' ? 'This email arrived in the mailbox that receives messages awaiting approval for the chapter announcements list. It may be a mailing-list moderation notice that wraps the actual message: judge the wrapped message. Spam, phishing, sales pitches, job ads and messages that announce no event are not legitimate.' : '',
       'ANNOUNCEMENT (' . ($source ? 'web page ' . $source['url'] : 'email') . ")\n" . $email,
       "Reply with only a JSON object and nothing else:\n"
       . '{"legitimate": true or false, "confidence": "high" or "medium" or "low", "reason": "one sentence"}',

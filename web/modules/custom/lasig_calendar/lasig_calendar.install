@@ -71,3 +71,46 @@ function lasig_calendar_update_11002(): string {
   }
   return (string) t('Added pre-approved sites and milestone keys.');
 }
+
+/**
+ * The announcements mailbox and weekly visits to watched sites.
+ */
+function lasig_calendar_update_11003(): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('lasig_calendar');
+  $defaults = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . "/$module_path/config/install/lasig_calendar.settings.yml");
+  $config = \Drupal::configFactory()->getEditable('lasig_calendar.settings');
+  foreach (['mailbox_enabled', 'imap_host', 'imap_port', 'imap_encryption', 'imap_user', 'imap_password_key', 'imap_folder', 'mailbox_minutes', 'mailbox_batch', 'mailbox_first_days', 'mailbox_publish', 'watch_urls', 'watch_days'] as $key) {
+    if ($config->get($key) === NULL) {
+      $config->set($key, $defaults[$key]);
+    }
+  }
+  $config->save();
+  return (string) t('Added the announcements mailbox and watched sites settings.');
+}
+
+/**
+ * Gives the settings a language code, so they can be saved from the form.
+ *
+ * The settings hold translatable text, and Drupal refuses to save such
+ * configuration without one.
+ */
+function lasig_calendar_update_11004(): string {
+  $config = \Drupal::configFactory()->getEditable('lasig_calendar.settings');
+  if (!$config->isNew() && !$config->get('langcode')) {
+    $config->set('langcode', \Drupal::languageManager()->getDefaultLanguage()->getId())->save(TRUE);
+  }
+  return 'Added a language code to the settings.';
+}
+
+/**
+ * Adds the calendar thumbnail image style.
+ */
+function lasig_calendar_update_11005(): string {
+  if (!\Drupal\image\Entity\ImageStyle::load('lasig_calendar_thumb')) {
+    $path = \Drupal::service('extension.list.module')->getPath('lasig_calendar') . '/config/install/';
+    $values = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/' . $path . 'image.style.lasig_calendar_thumb.yml');
+    \Drupal\image\Entity\ImageStyle::create($values)->save();
+  }
+  return 'Added the calendar thumbnail image style.';
+}
+
