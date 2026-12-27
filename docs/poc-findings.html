@@ -179,6 +179,17 @@
   <li><strong>Using codes:</strong> free-membership codes work now on a redeem page that creates or renews the membership. Percentage and amount codes wait for online sign-up with payment, which is not built. Failed tries are limited to 10 an hour per address.</li>
 </ul>
 
+<h2>Decisions before the build (26 Dec 2026)</h2>
+
+<ul>
+  <li><strong>Existing events stay as they are.</strong> The new event builder is only for events created after the upgrade; nothing converts old events.</li>
+  <li><strong>Front page:</strong> it uses the flyer field, as today. The new structure keeps that field and uses it as it was always meant to be used, so the front page needs no change.</li>
+  <li><strong>Member role:</strong> used only for voting at present, so it grants no other access.</li>
+  <li><strong>Executive Council and season planning calendars:</strong> later work, to be done by May 2027, not part of the first release.</li>
+  <li><strong>"Anywhere on Earth" deadlines:</strong> handled correctly as they are.</li>
+  <li><strong>Membership dues:</strong> $40 a year, paid through PayPal, or in cash at events. Wanted: PayPal's payment-confirmation callback, so a successful payment creates or renews the membership by itself.</li>
+</ul>
+
 <h2>Requirements collected, not yet built</h2>
 
 <ul>
@@ -247,7 +258,7 @@ vendor/bin/drush pm:install lasig_event lasig_calendar calendar_view -y</code></
 <h2>Open items</h2>
 
 <ul>
-  <li><input type="checkbox" disabled> Test the calendar module (<a href="https://github.com/LASig/poc/pull/3">#3</a>) with sample emails and build the month view.</li>
+  <li><input type="checkbox" checked disabled> Test the calendar module (<a href="https://github.com/LASig/poc/pull/3">#3</a>) with real announcements and build the month view.</li>
   <li><input type="checkbox" disabled> Agenda templates per kind of event (talk, fireside chat, social).</li>
   <li><input type="checkbox" disabled> Whether anyone can override the generated event text.</li>
   <li><input type="checkbox" disabled> AI account, owner and model for the live site.</li>
