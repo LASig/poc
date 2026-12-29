@@ -81,6 +81,7 @@ YAML;
     'form_access_denied' => 'message',
     'form_access_denied_title' => 'Members only',
     'form_access_denied_message' => '<p>This registration is for current LA ACM SIGGRAPH members. Please <a href="/user/login">sign in</a> with your member account. If you are signed in and still see this, your membership may have expired.</p>',
+    'form_close_message' => '<p>This is the template for member registrations. Organizers: duplicate it to make the registration for an event.</p>',
     'form_disable_autocomplete' => TRUE,
     'form_previous_submissions' => TRUE,
     'limit_user' => 1,
@@ -99,8 +100,8 @@ YAML;
   return [
     'id' => 'member_registration',
     'title' => 'Member registration',
-    'description' => 'Members-only registration. Name and email come from the member\'s account. Duplicate this form for each new registration and add or remove the other questions; keep the member_name and member_email elements.',
-    'status' => 'open',
+    'description' => 'Template for members-only registrations (closed). Name and email come from the member\'s account. Duplicate this form for each event and add or remove the other questions; keep the member_name and member_email elements.',
+    'status' => 'closed',
     'elements' => $elements,
     'settings' => $settings + (method_exists(Webform::class, 'getDefaultSettings') ? Webform::getDefaultSettings() : []),
     'access' => $access + (method_exists(Webform::class, 'getDefaultAccessRules') ? Webform::getDefaultAccessRules() : []),

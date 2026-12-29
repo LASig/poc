@@ -1,6 +1,9 @@
 # LA SIGGRAPH member forms (proof of concept)
 
-A members-only registration form built with Webform, at **/form/member-registration**.
+A members-only registration form built with Webform. **Member registration**
+(/form/member-registration) is a closed template: each event gets its own copy.
+Member-only events are rare (about once every two years) and their questions
+change, so a copy per event keeps each event's questions and personal data separate.
 
 ## What the form always collects
 
@@ -35,13 +38,23 @@ Driver's license and plate numbers are left out of every email.
 2. On the copy's **Build** tab, delete the questions it doesn't need and add new
    ones. **Keep the elements `member_name` and `member_email`**: any form with
    those keys gets its name and email from the member's account.
-3. **Settings » General**: set the open and close dates if registration has a window.
-4. Share the form's URL, or link to it from the event.
+3. **Settings » General**: the copy starts closed, like the template. Set its
+   status to **Open** when the event is announced, or to **Scheduled** with open
+   and close dates.
+4. Test it: register once yourself, check the confirmation email, then delete
+   your test submission from **Results**.
+5. Link to the form's URL from the event page.
 
-## Removing personal data afterwards
+## After the event
 
-Submissions are not deleted automatically. After the event, delete them from
-**Results** (Clear), or set **Settings » Submissions » Purge** for that form.
+Submissions are not deleted automatically, so don't leave driver's license and
+plate numbers on the site:
+
+1. If attendance records are needed, download the results (**Results » Download**)
+   and store the file somewhere private. Leave out the driver's license and
+   plate columns unless they are needed.
+2. Delete the submissions: **Results » Clear**.
+3. Set the copy's status to **Closed**, or delete the copy. Keep the template.
 
 ## Email
 
