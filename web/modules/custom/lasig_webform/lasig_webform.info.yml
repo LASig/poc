@@ -1,0 +1,10 @@
+name: 'LA SIGGRAPH member forms'
+type: module
+description: 'A members-only registration form built with Webform. The member''s name and email come from their account; other questions can be added or removed in the Webform UI.'
+package: 'LA ACM SIGGRAPH'
+core_version_requirement: ^11.2
+dependencies:
+  - lasig_membership:lasig_membership
+  - token:token
+  - webform:webform
+  - webform:webform_ui

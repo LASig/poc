@@ -1,0 +1,130 @@
+<?php
+
+/**
+ * @file
+ * Creates the members-only registration form.
+ */
+
+declare(strict_types=1);
+
+use Drupal\webform\Entity\Webform;
+
+/**
+ * Implements hook_install().
+ */
+function lasig_webform_install(bool $is_syncing): void {
+  if ($is_syncing || Webform::load('member_registration')) {
+    return;
+  }
+  Webform::create(lasig_webform_member_registration_values())->save();
+}
+
+/**
+ * The member registration form: elements, settings, access and email.
+ */
+function lasig_webform_member_registration_values(): array {
+  $elements = <<<'YAML'
+your_details:
+  '#type': fieldset
+  '#title': 'Your details'
+  member_name:
+    '#type': textfield
+    '#title': Name
+    '#default_value': '[current-user:display-name]'
+    '#required': true
+  member_email:
+    '#type': email
+    '#title': Email
+    '#default_value': '[current-user:mail]'
+    '#required': true
+drivers_license:
+  '#type': textfield
+  '#title': 'Driver''s license number'
+  '#maxlength': 30
+  '#autocomplete': 'off'
+vehicle_plate:
+  '#type': textfield
+  '#title': 'Vehicle license plate'
+  '#maxlength': 12
+  '#autocomplete': 'off'
+privacy_note:
+  '#type': webform_markup
+  '#markup': '<p>Driver''s license and plate numbers are seen only by chapter organizers and are never included in emails.</p>'
+additional_attendees:
+  '#type': webform_custom_composite
+  '#title': 'Additional attendees'
+  '#description': 'Up to 3 people coming with you.'
+  '#multiple': 3
+  '#multiple__header': true
+  '#multiple__empty_items': 0
+  '#multiple__min_items': 0
+  '#multiple__sorting': false
+  '#multiple__add_more_input': false
+  '#multiple__add_more_items': 1
+  '#multiple__add_more_button_label': 'Add an attendee'
+  '#element':
+    name:
+      '#type': textfield
+      '#title': Name
+      '#required': true
+    email:
+      '#type': email
+      '#title': Email
+      '#required': true
+actions:
+  '#type': webform_actions
+  '#title': 'Submit button(s)'
+  '#submit__label': Register
+YAML;
+
+  $settings = [
+    'form_access_denied' => 'message',
+    'form_access_denied_title' => 'Members only',
+    'form_access_denied_message' => '<p>This registration is for current LA ACM SIGGRAPH members. Please <a href="/user/login">sign in</a> with your member account. If you are signed in and still see this, your membership may have expired.</p>',
+    'form_disable_autocomplete' => TRUE,
+    'form_previous_submissions' => TRUE,
+    'limit_user' => 1,
+    'limit_user_message' => 'You are already registered. Use the link above to view or change your registration.',
+    'confirmation_type' => 'page',
+    'confirmation_title' => 'You are registered',
+    'confirmation_message' => '<p>Thank you, [webform_submission:values:member_name]. A confirmation has been sent to [webform_submission:values:member_email].</p>',
+  ];
+  $rule = fn(array $roles) => ['roles' => $roles, 'users' => [], 'permissions' => []];
+  $access = [
+    'create' => $rule(['member', 'administrator']),
+    'view_own' => $rule(['member']),
+    'update_own' => $rule(['member']),
+  ];
+
+  return [
+    'id' => 'member_registration',
+    'title' => 'Member registration',
+    'description' => 'Members-only registration. Name and email come from the member\'s account. Duplicate this form for each new registration and add or remove the other questions; keep the member_name and member_email elements.',
+    'status' => 'open',
+    'elements' => $elements,
+    'settings' => $settings + (method_exists(Webform::class, 'getDefaultSettings') ? Webform::getDefaultSettings() : []),
+    'access' => $access + (method_exists(Webform::class, 'getDefaultAccessRules') ? Webform::getDefaultAccessRules() : []),
+    'handlers' => [
+      'confirmation_email' => [
+        'id' => 'email',
+        'handler_id' => 'confirmation_email',
+        'label' => 'Confirmation email',
+        'notes' => 'Never includes the driver\'s license or plate number.',
+        'status' => TRUE,
+        'conditions' => [],
+        'weight' => 0,
+        'settings' => [
+          'states' => ['completed', 'updated'],
+          'to_mail' => '[webform_submission:values:member_email:raw]',
+          'subject' => 'Your registration: [webform:title]',
+          'body' => '_default',
+          'excluded_elements' => [
+            'drivers_license' => 'drivers_license',
+            'vehicle_plate' => 'vehicle_plate',
+          ],
+          'exclude_empty' => TRUE,
+        ],
+      ],
+    ],
+  ];
+}
