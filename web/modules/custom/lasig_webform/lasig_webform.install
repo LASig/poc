@@ -56,6 +56,8 @@ additional_attendees:
   '#description': 'Up to 3 people coming with you.'
   '#multiple': 3
   '#multiple__header': true
+  '#multiple__item_label': attendee
+  '#multiple__no_items_message': '<p>No additional attendees.</p>'
   '#multiple__empty_items': 0
   '#multiple__min_items': 0
   '#multiple__sorting': false
@@ -128,4 +130,22 @@ YAML;
       ],
     ],
   ];
+}
+
+/**
+ * Friendlier wording for an empty attendee list on the template.
+ */
+function lasig_webform_update_10001(): string {
+  $webform = Webform::load('member_registration');
+  if (!$webform) {
+    return 'No Member registration form to update.';
+  }
+  $elements = $webform->getElementsDecoded();
+  if (!isset($elements['additional_attendees'])) {
+    return 'The template has no additional_attendees element.';
+  }
+  $elements['additional_attendees']['#multiple__item_label'] = 'attendee';
+  $elements['additional_attendees']['#multiple__no_items_message'] = '<p>No additional attendees.</p>';
+  $webform->setElements($elements)->save();
+  return 'Updated the attendee list wording on Member registration.';
 }
