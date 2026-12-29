@@ -44,40 +44,34 @@ function lasig_webform_account_values(int $uid): array {
  * value says.
  */
 function lasig_webform_webform_submission_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
-  $values = lasig_webform_account_values((int) \Drupal::currentUser()->id());
-  foreach ($values as $key => $value) {
-    $element = &lasig_webform_find_element($form['elements'] ?? [], $key);
-    if ($element !== NULL) {
-      $element['#default_value'] = $value;
-      $element['#value'] = $value;
-      $element['#attributes']['readonly'] = 'readonly';
-      $element['#description'] = t('From your account. To change it, <a href=":url">edit your profile</a>.', [':url' => Url::fromRoute('entity.user.edit_form', ['user' => \Drupal::currentUser()->id()])->toString()]);
-    }
-    unset($element);
+  $uid = (int) \Drupal::currentUser()->id();
+  $values = lasig_webform_account_values($uid);
+  if (!$values || !isset($form['elements']) || !is_array($form['elements'])) {
+    return;
   }
+  $description = t('From your account. To change it, <a href=":url">edit your profile</a>.', [
+    ':url' => Url::fromRoute('entity.user.edit_form', ['user' => $uid])->toString(),
+  ]);
+  lasig_webform_fill_account_elements($form['elements'], $values, $description);
 }
 
 /**
- * Finds an element by key anywhere in a form array.
- *
- * @return array|null
- *   A reference to the element, or NULL.
+ * Fills the account elements, wherever they are in the form.
  */
-function &lasig_webform_find_element(array &$elements, string $key): ?array {
-  $none = NULL;
-  if (isset($elements[$key]) && is_array($elements[$key])) {
-    return $elements[$key];
-  }
-  foreach ($elements as $child => &$item) {
-    if (is_array($item) && is_string($child) && $child !== '' && $child[0] !== '#') {
-      $found = &lasig_webform_find_element($item, $key);
-      if ($found !== NULL) {
-        return $found;
-      }
-      unset($found);
+function lasig_webform_fill_account_elements(array &$elements, array $values, $description): void {
+  foreach ($elements as $key => &$child) {
+    if (!is_array($child) || (is_string($key) && str_starts_with($key, '#'))) {
+      continue;
     }
+    if (is_string($key) && isset($values[$key])) {
+      $child['#default_value'] = $values[$key];
+      $child['#value'] = $values[$key];
+      $child['#attributes']['readonly'] = 'readonly';
+      $child['#description'] = $description;
+    }
+    lasig_webform_fill_account_elements($child, $values, $description);
   }
-  return $none;
+  unset($child);
 }
 
 /**
