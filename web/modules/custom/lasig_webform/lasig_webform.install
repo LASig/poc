@@ -10,6 +10,11 @@ declare(strict_types=1);
 use Drupal\webform\Entity\Webform;
 
 /**
+ * What a visitor sees on the closed template.
+ */
+const LASIG_WEBFORM_TEMPLATE_CLOSED = '<p>Registration is not open on this page. Use the registration link on the event\'s page.</p>';
+
+/**
  * Implements hook_install().
  */
 function lasig_webform_install(bool $is_syncing): void {
@@ -83,7 +88,7 @@ YAML;
     'form_access_denied' => 'message',
     'form_access_denied_title' => 'Members only',
     'form_access_denied_message' => '<p>This registration is for current LA ACM SIGGRAPH members. Please <a href="/user/login">sign in</a> with your member account. If you are signed in and still see this, your membership may have expired.</p>',
-    'form_close_message' => '<p>This is the template for member registrations. Organizers: duplicate it to make the registration for an event.</p>',
+    'form_close_message' => LASIG_WEBFORM_TEMPLATE_CLOSED,
     'form_disable_autocomplete' => TRUE,
     'form_previous_submissions' => TRUE,
     'limit_user' => 1,
@@ -133,7 +138,7 @@ YAML;
 }
 
 /**
- * Friendlier wording for an empty attendee list on the template.
+ * Template wording: empty attendee list, and the closed message members see.
  */
 function lasig_webform_update_10001(): string {
   $webform = Webform::load('member_registration');
@@ -146,6 +151,8 @@ function lasig_webform_update_10001(): string {
   }
   $elements['additional_attendees']['#multiple__item_label'] = 'attendee';
   $elements['additional_attendees']['#multiple__no_items_message'] = '<p>No additional attendees.</p>';
-  $webform->setElements($elements)->save();
-  return 'Updated the attendee list wording on Member registration.';
+  $webform->setElements($elements);
+  $webform->setSetting('form_close_message', LASIG_WEBFORM_TEMPLATE_CLOSED);
+  $webform->save();
+  return 'Updated the attendee list wording and the closed message on Member registration.';
 }

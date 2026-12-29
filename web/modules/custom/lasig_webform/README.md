@@ -2,6 +2,7 @@
 
 A members-only registration form built with Webform. **Member registration**
 (/form/member-registration) is a closed template: each event gets its own copy.
+Members who open the template are sent to the event page.
 Member-only events are rare (about once every two years) and their questions
 change, so a copy per event keeps each event's questions and personal data separate.
 
