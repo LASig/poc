@@ -192,3 +192,96 @@ function lasig_event_update_11007(): string {
   }
   return 'Added the postcard image to events.';
 }
+
+/**
+ * Presenter bio: bold and italics only.
+ *
+ * Adds the "Bio" text format (paragraphs, bold, italics) with a CKEditor 5
+ * toolbar of Bold and Italic, lets signed-in users use it, and turns the bio
+ * from plain text into formatted text that can only use that format. Existing
+ * bios are kept: their text becomes paragraphs. Earlier revisions of the bio
+ * text are not kept.
+ */
+function lasig_event_update_11008(): string {
+  $path = DRUPAL_ROOT . '/' . \Drupal::service('extension.list.module')->getPath('lasig_event') . '/config/install/';
+  $read = fn(string $name) => \Symfony\Component\Yaml\Yaml::parseFile($path . $name . '.yml');
+
+  if (!\Drupal\filter\Entity\FilterFormat::load('bio')) {
+    \Drupal\filter\Entity\FilterFormat::create($read('filter.format.bio'))->save();
+  }
+  if (!\Drupal\editor\Entity\Editor::load('bio')) {
+    \Drupal\editor\Entity\Editor::create($read('editor.editor.bio'))->save();
+  }
+  user_role_grant_permissions(\Drupal\user\RoleInterface::AUTHENTICATED_ID, ['use text format bio']);
+
+  $storage = \Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_bio');
+  if ($storage && $storage->getType() === 'text_long') {
+    return 'The bio is already formatted text; the Bio format is in place.';
+  }
+
+  // Keep the current bios.
+  $nodes = \Drupal::entityTypeManager()->getStorage('node');
+  $bios = [];
+  $nids = $nodes->getQuery()->accessCheck(FALSE)->condition('type', 'presenter')->execute();
+  foreach ($nodes->loadMultiple($nids) as $node) {
+    if ($node->hasField('field_bio') && !$node->get('field_bio')->isEmpty()) {
+      $bios[$node->id()] = (string) $node->get('field_bio')->value;
+    }
+  }
+
+  // Replace the field.
+  if ($field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'presenter', 'field_bio')) {
+    $field->delete();
+  }
+  field_purge_batch(1000);
+  \Drupal\field\Entity\FieldStorageConfig::create($read('field.storage.node.field_bio'))->save();
+  \Drupal\field\Entity\FieldConfig::create($read('field.field.node.presenter.field_bio'))->save();
+
+  // Put it back on the form and the page.
+  if ($form = \Drupal\Core\Entity\Entity\EntityFormDisplay::load('node.presenter.default')) {
+    $form->setComponent('field_bio', $read('core.entity_form_display.node.presenter.default')['content']['field_bio'])->save();
+  }
+  if ($view = \Drupal\Core\Entity\Entity\EntityViewDisplay::load('node.presenter.default')) {
+    $view->setComponent('field_bio', $read('core.entity_view_display.node.presenter.default')['content']['field_bio'])->save();
+  }
+
+  // Restore the bios as paragraphs.
+  $nodes->resetCache();
+  foreach ($nodes->loadMultiple(array_keys($bios)) as $node) {
+    $node->set('field_bio', [
+      'value' => \Drupal\lasig_event\InputCleaner::textToHtml($bios[$node->id()]),
+      'format' => 'bio',
+    ]);
+    $node->setNewRevision(FALSE);
+    $node->save();
+  }
+
+  return (string) t('Presenter bios now allow bold and italics only (@n bios kept).', ['@n' => count($bios)]);
+}
+
+/**
+ * Presenter bio: allow links as well as bold and italics.
+ *
+ * Adds <a href> to the Bio text format and a Link button to its editor.
+ */
+function lasig_event_update_11009(): string {
+  $format = \Drupal\filter\Entity\FilterFormat::load('bio');
+  if (!$format) {
+    return 'No Bio text format; run update 11008 first.';
+  }
+  $html = $format->filters('filter_html')->getConfiguration();
+  $html['settings']['allowed_html'] = '<br> <p> <strong> <em> <a href>';
+  $format->setFilterConfig('filter_html', $html)->save();
+
+  if ($editor = \Drupal\editor\Entity\Editor::load('bio')) {
+    $settings = $editor->getSettings();
+    if (!in_array('link', $settings['toolbar']['items'], TRUE)) {
+      $settings['toolbar']['items'][] = 'link';
+      $editor->setSettings($settings)->save();
+    }
+  }
+  if ($field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'presenter', 'field_bio')) {
+    $field->setDescription(str_replace('Bold and italics only;', 'Bold, italics and links only;', (string) $field->getDescription()))->save();
+  }
+  return 'Presenter bios can now have links.';
+}

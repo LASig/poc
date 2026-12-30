@@ -87,7 +87,10 @@ class EventProcessor {
       }
     }
     if (!$node->get('field_bio')->isEmpty()) {
-      $node->set('field_bio', InputCleaner::block($node->get('field_bio')->value));
+      $node->set('field_bio', [
+        'value' => InputCleaner::richBlock($node->get('field_bio')->value),
+        'format' => 'bio',
+      ]);
     }
   }
 

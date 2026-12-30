@@ -71,9 +71,18 @@ If the AI call fails, the event is still saved, with a message, and the
 texts can be written later with the button.
 
 **Pasted text.** Every field an editor fills is a plain-text box, so fonts,
-styles and colors from Word never arrive. On save, `InputCleaner` also
-removes what a paste can still carry: tags, Word's hidden markup, invisible
-characters, unusual spaces and Symbol-font bullets.
+styles and colors from Word never arrive, except the presenter bio. On save,
+`InputCleaner` also removes what a paste can still carry: tags, Word's hidden
+markup, invisible characters, unusual spaces and Symbol-font bullets.
+
+**Presenter bio: bold, italics and links only.** The bio uses the **Bio** text
+format, and no other: its editor has just Bold, Italic and Link, and the format
+allows only paragraphs, line breaks, `<strong>`, `<em>` and `<a href>`. Pasting
+from Word or a web page keeps the words, bold, italics and links (http, https
+and mailto only); on save `InputCleaner::richBlock()` removes every other tag
+and attribute and every font, size, color and style, turns `<b>`/`<i>` into
+`<strong>`/`<em>` and headings or list items into paragraphs. The AI prompt
+gets the bio as plain text.
 
 **Thin input.** When the notes are under 80 words, or a presenter's bio is
 under 25 words or has no job title or company, the editor sees a "More detail

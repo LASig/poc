@@ -2,18 +2,17 @@ langcode: en
 status: true
 dependencies:
   module:
-  - core
   - node
+  - text
 id: node.field_bio
 field_name: field_bio
 entity_type: node
-type: string_long
-settings:
-  case_sensitive: false
-module: core
+type: text_long
+settings: {  }
+module: text
 locked: false
 cardinality: 1
 translatable: true
-indexes: {}
+indexes: {  }
 persist_with_no_fields: false
 custom_storage: false

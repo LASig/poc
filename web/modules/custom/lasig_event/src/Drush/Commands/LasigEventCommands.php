@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\lasig_event\Drush\Commands;
 
+use Drupal\lasig_event\InputCleaner;
+
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\node\NodeInterface;
 use Drush\Attributes as CLI;
@@ -136,7 +138,7 @@ final class LasigEventCommands extends DrushCommands {
       'title' => $person['name'],
       'field_job_title' => $person['job_title'] ?? '',
       'field_presenter_company' => $person['company'] ?? '',
-      'field_bio' => $person['bio'] ?? '',
+      'field_bio' => ['value' => InputCleaner::textToHtml($person['bio'] ?? ''), 'format' => 'bio'],
     ]);
     $presenter->save();
     return $presenter;

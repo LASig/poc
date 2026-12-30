@@ -11,6 +11,7 @@ dependencies:
   module:
   - image
   - path
+  - text
 id: node.presenter.default
 targetEntityType: node
 bundle: presenter
@@ -41,7 +42,7 @@ content:
       placeholder: ''
     third_party_settings: {}
   field_bio:
-    type: string_textarea
+    type: text_textarea
     weight: 3
     region: content
     settings:
