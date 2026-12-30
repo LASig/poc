@@ -1,0 +1,95 @@
+<?php
+
+/**
+ * @file
+ * Members-only webforms: the member's own name and email come from the account.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\user\Entity\User;
+use Drupal\webform\WebformSubmissionInterface;
+
+/**
+ * Element keys filled from the signed-in member's account.
+ *
+ * Any webform with these elements gets this behaviour, including copies made
+ * with Duplicate, so organizers can build new registrations from the original.
+ */
+const LASIG_WEBFORM_ACCOUNT_ELEMENTS = ['member_name', 'member_email'];
+
+/**
+ * The account values for the account elements.
+ *
+ * @return array<string, string>
+ *   Element key => value, empty for anonymous users.
+ */
+function lasig_webform_account_values(int $uid): array {
+  $account = $uid ? User::load($uid) : NULL;
+  if (!$account) {
+    return [];
+  }
+  return [
+    'member_name' => (string) $account->getDisplayName(),
+    'member_email' => (string) $account->getEmail(),
+  ];
+}
+
+/**
+ * Implements hook_webform_submission_form_alter().
+ *
+ * Shows the account's name and email, read-only, whatever the form's default
+ * value says.
+ */
+function lasig_webform_webform_submission_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  $uid = (int) \Drupal::currentUser()->id();
+  $values = lasig_webform_account_values($uid);
+  if (!$values || !isset($form['elements']) || !is_array($form['elements'])) {
+    return;
+  }
+  $description = t('From your account. To change it, <a href=":url">edit your profile</a>.', [
+    ':url' => Url::fromRoute('entity.user.edit_form', ['user' => $uid])->toString(),
+  ]);
+  lasig_webform_fill_account_elements($form['elements'], $values, $description);
+}
+
+/**
+ * Fills the account elements, wherever they are in the form.
+ */
+function lasig_webform_fill_account_elements(array &$elements, array $values, $description): void {
+  foreach ($elements as $key => &$child) {
+    if (!is_array($child) || (is_string($key) && str_starts_with($key, '#'))) {
+      continue;
+    }
+    if (is_string($key) && isset($values[$key])) {
+      $child['#default_value'] = $values[$key];
+      $child['#value'] = $values[$key];
+      $child['#attributes']['readonly'] = 'readonly';
+      $child['#description'] = $description;
+    }
+    lasig_webform_fill_account_elements($child, $values, $description);
+  }
+  unset($child);
+}
+
+/**
+ * Implements hook_webform_submission_presave().
+ *
+ * Stores the account's name and email even if the browser sent something else.
+ */
+function lasig_webform_webform_submission_presave(WebformSubmissionInterface $submission): void {
+  $data = $submission->getData();
+  $present = array_intersect(LASIG_WEBFORM_ACCOUNT_ELEMENTS, array_keys($data));
+  if (!$present) {
+    return;
+  }
+  $values = lasig_webform_account_values((int) $submission->getOwnerId());
+  foreach ($present as $key) {
+    if (isset($values[$key])) {
+      $data[$key] = $values[$key];
+    }
+  }
+  $submission->setData($data);
+}
