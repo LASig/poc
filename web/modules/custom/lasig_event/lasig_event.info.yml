@@ -8,6 +8,8 @@ dependencies:
   - drupal:node
   - drupal:datetime
   - drupal:text
+  - drupal:filter
+  - drupal:ckeditor5
   - drupal:image
   - drupal:path
   - ai:ai

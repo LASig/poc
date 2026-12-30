@@ -10,6 +10,7 @@ dependencies:
   - node.type.presenter
   module:
   - image
+  - text
   - user
 id: node.presenter.default
 targetEntityType: node
@@ -44,7 +45,7 @@ content:
     weight: 2
     region: content
   field_bio:
-    type: basic_string
+    type: text_default
     label: hidden
     settings: {}
     third_party_settings: {}
