@@ -29,6 +29,7 @@
         "drupal/key": "^1.23",
         "drupal/pathauto": "^1.16",
         "drupal/token": "^1.18",
+        "drupal/webform": "^6.3",
         "drush/drush": "^13.8"
     },
     "conflict": {
