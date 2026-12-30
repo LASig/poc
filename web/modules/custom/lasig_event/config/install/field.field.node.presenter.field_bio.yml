@@ -12,7 +12,7 @@ field_name: field_bio
 entity_type: node
 bundle: presenter
 label: About this person
-description: 'Several sentences about this person: current role, notable projects or credits, awards, and what they are known for. Be generous with details: the event description is written from this. Bold and italics only; fonts, sizes and colors pasted from elsewhere are removed.'
+description: 'Several sentences about this person: current role, notable projects or credits, awards, and what they are known for. Be generous with details: the event description is written from this. Bold, italics and links only; fonts, sizes and colors pasted from elsewhere are removed.'
 required: false
 translatable: false
 default_value: []

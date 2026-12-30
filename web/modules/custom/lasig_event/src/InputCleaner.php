@@ -10,9 +10,9 @@ use Drupal\Component\Utility\Html;
  * Cleans text that editors type or paste (often from Word or email).
  *
  * Most event and presenter fields are plain-text boxes, so fonts, styles and
- * colors never arrive. The presenter bio allows bold and italics only:
- * richBlock() keeps <p>, <br>, <strong> and <em> and removes every other tag,
- * style, font, size and color. What can still arrive from a paste is cleaned
+ * colors never arrive. The presenter bio allows bold, italics and links:
+ * richBlock() keeps <p>, <br>, <strong>, <em> and <a href> and removes every
+ * other tag and attribute, style, font, size and color. What can still arrive from a paste is cleaned
  * here:
  *
  * - HTML or XML tags, and Word's conditional comments;
@@ -93,12 +93,14 @@ final class InputCleaner {
   }
 
   /**
-   * Cleans formatted text that may only use bold and italics (the bio).
+   * Cleans formatted text that may only use bold, italics and links (the bio).
    *
-   * Keeps paragraphs, line breaks, <strong> and <em>; <b> and <i> become
+   * Keeps paragraphs, line breaks, <strong>, <em> and links (<a> with an
+   * http, https or mailto href, nothing else); <b> and <i> become
    * <strong> and <em>; headings, divs and list items become paragraphs; every
-   * other tag is removed but its text kept; every attribute (style, class,
-   * font face, size, color) is removed. Plain text becomes paragraphs.
+   * other tag is removed but its text kept; every other attribute (style,
+   * class, font face, size, color, target) is removed. Plain text becomes
+   * paragraphs.
    */
   public static function richBlock(?string $html): string {
     $html = self::encoding((string) $html);
@@ -176,7 +178,7 @@ final class InputCleaner {
    * Removes disallowed tags and all attributes below a node.
    */
   private static function cleanChildren(\DOMNode $node, \DOMDocument $dom): void {
-    $keep = ['p', 'br', 'strong', 'em'];
+    $keep = ['p', 'br', 'strong', 'em', 'a'];
     $rename = ['b' => 'strong', 'i' => 'em'];
     $blocks = ['div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'blockquote', 'section', 'article', 'pre'];
     foreach (iterator_to_array($node->childNodes) as $child) {
@@ -216,8 +218,21 @@ final class InputCleaner {
         $node->removeChild($child);
         continue;
       }
+      $href = $tag === 'a' ? trim($child->getAttribute('href')) : '';
       while ($child->attributes->length) {
         $child->removeAttribute($child->attributes->item(0)->name);
+      }
+      if ($tag === 'a') {
+        if (preg_match('#^(https?://|mailto:)#i', $href)) {
+          $child->setAttribute('href', $href);
+        }
+        else {
+          // No usable address: keep the words, drop the link.
+          while ($child->firstChild) {
+            $node->insertBefore($child->firstChild, $child);
+          }
+          $node->removeChild($child);
+        }
       }
     }
   }

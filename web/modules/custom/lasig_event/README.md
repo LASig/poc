@@ -75,11 +75,12 @@ styles and colors from Word never arrive, except the presenter bio. On save,
 `InputCleaner` also removes what a paste can still carry: tags, Word's hidden
 markup, invisible characters, unusual spaces and Symbol-font bullets.
 
-**Presenter bio: bold and italics only.** The bio uses the **Bio** text format,
-and no other: its editor has just Bold and Italic, and the format allows only
-paragraphs, line breaks, `<strong>` and `<em>`. Pasting from Word or a web page
-keeps the words, bold and italics; on save `InputCleaner::richBlock()` removes
-every other tag and every font, size, color and style, turns `<b>`/`<i>` into
+**Presenter bio: bold, italics and links only.** The bio uses the **Bio** text
+format, and no other: its editor has just Bold, Italic and Link, and the format
+allows only paragraphs, line breaks, `<strong>`, `<em>` and `<a href>`. Pasting
+from Word or a web page keeps the words, bold, italics and links (http, https
+and mailto only); on save `InputCleaner::richBlock()` removes every other tag
+and attribute and every font, size, color and style, turns `<b>`/`<i>` into
 `<strong>`/`<em>` and headings or list items into paragraphs. The AI prompt
 gets the bio as plain text.
 

@@ -11,6 +11,6 @@ filters:
     status: true
     weight: -10
     settings:
-      allowed_html: '<br> <p> <strong> <em>'
+      allowed_html: '<br> <p> <strong> <em> <a href>'
       filter_html_help: false
       filter_html_nofollow: false

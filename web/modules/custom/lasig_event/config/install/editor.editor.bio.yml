@@ -12,6 +12,7 @@ settings:
     items:
       - bold
       - italic
+      - link
   plugins: {}
 image_upload:
   status: false
